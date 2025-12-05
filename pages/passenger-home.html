@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Dashboard - SkyWing</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/rtl.css">
+    <link rel="stylesheet" href="../css/tabs.css">
+    <link rel="stylesheet" href="../css/alerts.css">
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <nav class="dashboard-nav">
+            <div class="logo">✈️ SkyWing</div>
+            <div class="nav-center">
+                <button class="nav-link" onclick="switchTab('dashboard')">📊 Dashboard</button>
+                <button class="nav-link" onclick="switchTab('search')">🔍 Search</button>
+                <button class="nav-link" onclick="switchTab('home')">🏠 Home</button>
+                <button class="nav-link" onclick="switchTab('profile')">👤 Profile</button>
+            </div>
+            <div class="nav-right">
+                <span class="user-name" id="passengerName">Passenger</span>
+                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <!-- Passenger Info Card -->
+            <div class="info-card">
+                <div class="passenger-photo" id="passengerPhoto">
+                    <span>👤</span>
+                </div>
+                <div class="passenger-info">
+                    <h1 id="passengerNameDisplay">Passenger Name</h1>
+                    <p id="passengerEmail">email@example.com</p>
+                    <p id="passengerTel">+1234567890</p>
+                    <p class="account-balance"><span data-translate="accountBalance">Account Balance</span>: $<span id="accountBalance">0.00</span></p>
+                </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="content-container">
+                <!-- Dashboard Tab -->
+                <div id="dashboard-tab" class="tab-content active">
+                    <div class="section">
+                        <h2>📅 Past Travels</h2>
+                        <div id="pastFlightsList" class="flights-list">
+                            <p class="empty-state">No past travels yet.</p>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <h2>✈️ Current Flights</h2>
+                        <div id="currentFlightsList" class="flights-list">
+                            <p class="empty-state">No current flights.</p>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <h2>📆 Upcoming Flights</h2>
+                        <div id="upcomingFlightsList" class="flights-list">
+                            <p class="empty-state">No upcoming flights.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Tab -->
+                <div id="search-tab" class="tab-content">
+                    <div class="section">
+                        <h2 data-translate="searchFlights">Search Flights</h2>
+                        <div class="search-flight-card">
+                            <form id="searchForm" class="search-form">
+                                <div class="search-row">
+                                    <div class="form-group">
+                                        <label for="from" data-translate="from">From</label>
+                                        <input type="text" id="from" name="from" placeholder="Departure city" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="to" data-translate="to">To</label>
+                                        <input type="text" id="to" name="to" placeholder="Destination city" required>
+                                    </div>
+                                </div>
+                                <div class="search-row">
+                                    <div class="form-group">
+                                        <label for="departureDate">Departure Date</label>
+                                        <input type="date" id="departureDate" name="departureDate">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="maxPrice">Max Price ($)</label>
+                                        <input type="number" id="maxPrice" name="maxPrice" placeholder="Any price" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="minSeats">Min. Seats Available</label>
+                                        <input type="number" id="minSeats" name="minSeats" placeholder="Any" min="1" value="1">
+                                    </div>
+                                </div>
+                                <div class="search-row">
+                                    <div class="form-group">
+                                        <label for="companyName">Company Name</label>
+                                        <input type="text" id="companyName" name="companyName" placeholder="Any company">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sortBy">Sort By</label>
+                                        <select id="sortBy" name="sortBy">
+                                            <option value="relevance">Relevance</option>
+                                            <option value="price-low">Price: Low to High</option>
+                                            <option value="price-high">Price: High to Low</option>
+                                            <option value="seats">Most Seats Available</option>
+                                            <option value="company">Company Name</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" data-translate="search">🔍 Search</button>
+                                </div>
+                                <div class="search-actions">
+                                    <button type="button" class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                                </div>
+                            </form>
+                        </div>
+                        <div id="searchResults" class="search-results"></div>
+                    </div>
+                </div>
+
+                <!-- Home Tab - All Flights -->
+                <div id="home-tab" class="tab-content">
+                    <div class="section">
+                        <h2>🌍 All Available Flights</h2>
+                        <div id="allFlightsList" class="flights-list">
+                            <p class="empty-state">Loading flights...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Tab -->
+                <div id="profile-tab" class="tab-content">
+                    <div class="section">
+                        <h2>👤 My Profile</h2>
+                        
+                        <!-- Settings Section -->
+                        <div style="background: rgba(10, 25, 41, 0.5); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; border: 1px solid rgba(100, 255, 218, 0.1);">
+                            <h3 style="color: var(--accent-primary); margin-bottom: 1rem;">⚙️ Settings</h3>
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                <button class="language-toggle" id="languageToggle" onclick="LanguageManager.toggleLanguage(); updateLanguageButton();">العربية</button>
+                                <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Form -->
+                        <form id="profileForm" class="auth-form" style="max-width: 600px; margin: 0 auto;">
+                            <div class="form-group">
+                                <label for="profileName" data-translate="fullName">Full Name</label>
+                                <input type="text" id="profileName" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileEmail" data-translate="email">Email</label>
+                                <input type="email" id="profileEmail" name="email" required readonly style="background: rgba(10, 25, 41, 0.3);">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileTel" data-translate="phoneNumber">Phone Number</label>
+                                <input type="tel" id="profileTel" name="tel" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profilePhoto">Profile Photo</label>
+                                <input type="file" id="profilePhoto" name="photo" accept="image/*">
+                            </div>
+                            <div class="form-group">
+                                <label for="profilePassport">Passport Image</label>
+                                <input type="file" id="profilePassport" name="passport" accept="image/*">
+                            </div>
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="btn btn-primary btn-full" data-translate="saveChanges">Save Changes</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetProfileForm()">Reset</button>
+                            </div>
+                        </form>
+                        
+                        <!-- Logout Section -->
+                        <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(100, 255, 218, 0.2); text-align: center;">
+                            <button class="btn-logout" onclick="handleLogout()" data-translate="logout" style="padding: 1rem 2.5rem; font-size: 1rem;">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/router.js"></script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/passenger-home.js"></script>
+</body>
+</html>

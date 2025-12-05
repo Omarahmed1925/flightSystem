@@ -1,0 +1,403 @@
+{
+  "info": {
+    "name": "Flight System API",
+    "description": "Complete API collection for Flight Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "flight-system-api"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login.php",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"John Doe\",\n  \"tel\": \"+1234567890\",\n  \"user_type\": \"passenger\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register.php",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register.php"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Flights",
+      "item": [
+        {
+          "name": "Get All Flights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/flights/get_flights.php?status=active",
+              "host": ["{{base_url}}"],
+              "path": ["flights", "get_flights.php"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Company Flights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/flights/get_flights.php?company_id=1&status=active",
+              "host": ["{{base_url}}"],
+              "path": ["flights", "get_flights.php"],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flight_name\": \"Flight to Paris\",\n  \"fees\": 500.00,\n  \"max_passengers\": 100,\n  \"itinerary\": [\"New York\", \"Paris\"],\n  \"departure_date\": \"2024-12-15\",\n  \"departure_time\": \"10:00:00\",\n  \"arrival_date\": \"2024-12-15\",\n  \"arrival_time\": \"18:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/flights/create_flight.php",
+              "host": ["{{base_url}}"],
+              "path": ["flights", "create_flight.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Flight Status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flight_id\": 1,\n  \"status\": \"completed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/flights/update_status.php",
+              "host": ["{{base_url}}"],
+              "path": ["flights", "update_status.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Flight",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flight_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/flights/delete_flight.php",
+              "host": ["{{base_url}}"],
+              "path": ["flights", "delete_flight.php"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flight_id\": 1,\n  \"payment_method\": \"account\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/create_booking.php",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "create_booking.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/bookings/get_bookings.php",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "get_bookings.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Accept Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_id\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/accept_booking.php",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "accept_booking.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_id\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/cancel_booking.php",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "cancel_booking.php"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiver_id\": 2,\n  \"subject\": \"Regarding Flight ABC-123\",\n  \"message\": \"Hello, I have a question about the flight.\",\n  \"flight_id\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/messages/send_message.php",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "send_message.php"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Messages (Received)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/messages/get_messages.php?type=received",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "get_messages.php"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "received"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Messages (Sent)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/messages/get_messages.php?type=sent",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "get_messages.php"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "sent"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Message as Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message_id\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/messages/mark_read.php",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "mark_read.php"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+

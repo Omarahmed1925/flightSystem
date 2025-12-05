@@ -1,0 +1,148 @@
+.message-item {
+    background: rgba(17, 34, 64, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(100, 255, 218, 0.2);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+[data-theme="light"] .message-item {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(33, 150, 243, 0.2);
+}
+
+.message-item:hover {
+    border-color: var(--accent-primary);
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(100, 255, 218, 0.2);
+}
+
+[data-theme="light"] .message-item:hover {
+    box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+}
+
+.message-item.unread {
+    border-left: 4px solid var(--accent-primary);
+    background: rgba(17, 34, 64, 0.8);
+}
+
+[data-theme="light"] .message-item.unread {
+    background: rgba(240, 248, 255, 0.9);
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.message-sender {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sender-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--bg-primary);
+    flex-shrink: 0;
+}
+
+.sender-info h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.sender-info p {
+    margin: 0.25rem 0 0 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.message-date {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.message-subject {
+    font-weight: 600;
+    color: var(--accent-primary);
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.message-content {
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+    white-space: pre-wrap;
+}
+
+.message-flight {
+    display: inline-block;
+    background: rgba(100, 255, 218, 0.1);
+    border: 1px solid rgba(100, 255, 218, 0.3);
+    border-radius: 5px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    color: var(--accent-primary);
+    margin-top: 0.5rem;
+}
+
+[data-theme="light"] .message-flight {
+    background: rgba(33, 150, 243, 0.1);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.messages-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.filter-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(100, 255, 218, 0.3);
+    background: rgba(10, 25, 41, 0.5);
+    color: var(--text-primary);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+[data-theme="light"] .filter-btn {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.filter-btn.active {
+    background: var(--accent-primary);
+    color: var(--bg-primary);
+    border-color: var(--accent-primary);
+}
+
+.filter-btn:hover {
+    border-color: var(--accent-primary);
+}
+
+

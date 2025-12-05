@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Profile - SkyWing</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Profile Container -->
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 600px;">
+            <div class="auth-header">
+                <h1>✈️ Passenger Profile</h1>
+                <h2>Edit Your Information</h2>
+            </div>
+
+            <form id="profileForm" class="auth-form">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required readonly style="background: rgba(10, 25, 41, 0.3);">
+                </div>
+
+                <div class="form-group">
+                    <label for="tel">Phone</label>
+                    <input type="tel" id="tel" name="tel" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="photo">Profile Photo</label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label for="passport">Passport Image</label>
+                    <input type="file" id="passport" name="passport" accept="image/*">
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+                    <a href="#" onclick="event.preventDefault(); window.location.href = Router.getPath('passengerHome'); return false;" class="btn btn-secondary" style="text-align: center; padding: 1rem 2rem;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/router.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="../js/passenger-profile.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,126 @@
+/* RTL Support for Arabic */
+
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="rtl"] .nav-right {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .dashboard-nav {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .info-card {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .search-row {
+  direction: rtl;
+}
+
+[dir="rtl"] .form-group {
+  text-align: right;
+}
+
+[dir="rtl"] .form-group label {
+  text-align: right;
+}
+
+[dir="rtl"] .form-group input,
+[dir="rtl"] .form-group select,
+[dir="rtl"] .form-group textarea {
+  text-align: right;
+}
+
+[dir="rtl"] .auth-card {
+  text-align: right;
+}
+
+[dir="rtl"] .auth-header {
+  text-align: center;
+}
+
+[dir="rtl"] .form-options {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .actions-bar {
+  text-align: right;
+}
+
+[dir="rtl"] .section {
+  text-align: right;
+}
+
+[dir="rtl"] .flight-header {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .cta-buttons {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .search-actions {
+  text-align: right;
+}
+
+[dir="rtl"] .theme-toggle,
+[dir="rtl"] .btn-logout {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Fix for flex containers */
+[dir="rtl"] .features-grid {
+  direction: rtl;
+}
+
+[dir="rtl"] .flights-list {
+  direction: rtl;
+}
+
+/* Ensure text inputs are right-aligned in RTL */
+[dir="rtl"] input[type="text"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="password"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Fix for buttons and links */
+[dir="rtl"] .btn {
+  direction: rtl;
+}
+
+[dir="rtl"] .nav-links {
+  flex-direction: row-reverse;
+}
+
+/* Fix for empty states */
+[dir="rtl"] .empty-state {
+  text-align: center;
+}
+
+/* Responsive adjustments for RTL */
+@media (max-width: 768px) {
+  [dir="rtl"] .nav-right {
+    flex-direction: column;
+  }
+  
+  [dir="rtl"] .info-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+
+
+
+

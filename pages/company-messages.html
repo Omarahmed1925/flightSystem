@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - SkyWing</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/alerts.css">
+    <link rel="stylesheet" href="../css/company-messages.css">
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <nav class="dashboard-nav">
+            <div class="logo">✈️ SkyWing</div>
+            <div class="nav-right">
+                <a href="#" onclick="event.preventDefault(); window.location.href = Router.getPath('companyHome'); return false;" class="nav-link">← Back to Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <div class="section">
+                <div class="messages-header">
+                    <div>
+                        <h1>Messages</h1>
+                        <p style="color: var(--text-secondary); margin-top: 0.5rem;">Communicate with passengers and other companies</p>
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterMessages('all')">All</button>
+                        <button class="filter-btn" onclick="filterMessages('unread')">Unread</button>
+                    </div>
+                </div>
+                
+                <div id="messagesList" class="flights-list">
+                    <p class="empty-state">Loading messages...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/router.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/company-messages.js"></script>
+</body>
+</html>

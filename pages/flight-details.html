@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Details - SkyWing</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/alerts.css">
+    <link rel="stylesheet" href="../css/flight-details.css">
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <nav class="dashboard-nav">
+            <div class="logo">✈️ SkyWing</div>
+            <div class="nav-right">
+                <a href="#" onclick="event.preventDefault(); window.location.href = Router.getPath('companyHome'); return false;" class="nav-link">← Back to Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <div class="section">
+                <h1 id="flightName">Flight Details</h1>
+                
+                <div id="flightDetails" class="flight-card" style="margin-top: 1.5rem;">
+                    <p class="empty-state">Loading flight details...</p>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h2>Registered Passengers</h2>
+                    <div id="registeredPassengers" class="flights-list">
+                        <p class="empty-state">Loading passengers...</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem;">
+                    <h2>Pending Passengers</h2>
+                    <div id="pendingPassengers" class="flights-list">
+                        <p class="empty-state">Loading passengers...</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" style="padding: 1rem 2rem;" id="markCompletedBtn">✅ Mark as Completed</button>
+                    <button id="cancelFlightBtn" class="btn btn-logout" style="padding: 1rem 2rem;">❌ Cancel Flight & Refund</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p id="loadingMessage">Processing...</p>
+        </div>
+    </div>
+
+    <script src="../js/router.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/flight-details.js"></script>
+</body>
+</html>
