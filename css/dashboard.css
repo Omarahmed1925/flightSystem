@@ -4,11 +4,11 @@
 
 /* Plane Cursor */
 body {
-  cursor: url('../assets/images/cursor.svg') 16 16, auto;
+  cursor: auto;
 }
 
 a, button, input, select, textarea, .btn, .flight-card.clickable {
-  cursor: url('../assets/images/cursor.svg') 16 16, pointer;
+  cursor: pointer;
 }
 
 .dashboard-header {

@@ -20,6 +20,7 @@ const Router = {
         companyProfile: 'pages/company-profile.html',
         passengerProfile: 'pages/passenger-profile.html',
         companyMessages: 'pages/company-messages.html',
+        passengerMessages: 'pages/passenger-messages.html',
         addFlight: 'pages/add-flight.html',
         flightDetails: 'pages/flight-details.html',
         flightInfo: 'pages/flight-info.html'
@@ -83,6 +84,7 @@ const Router = {
         if (path.includes('company-profile.html')) return 'companyProfile';
         if (path.includes('passenger-profile.html')) return 'passengerProfile';
         if (path.includes('company-messages.html')) return 'companyMessages';
+        if (path.includes('passenger-messages.html')) return 'passengerMessages';
         if (path.includes('add-flight.html')) return 'addFlight';
         if (path.includes('flight-details.html')) return 'flightDetails';
         if (path.includes('flight-info.html')) return 'flightInfo';

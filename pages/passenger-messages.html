@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - SkyWing</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/alerts.css">
+    <link rel="stylesheet" href="../css/company-messages.css">
+    <link rel="stylesheet" href="../css/rtl.css">
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <nav class="dashboard-nav">
+            <div class="logo">✈️ SkyWing</div>
+            <div class="nav-center">
+                <button class="nav-link" onclick="switchTab('inbox')">📥 Inbox</button>
+                <button class="nav-link" onclick="switchTab('compose')">✍️ Compose</button>
+                <button class="nav-link" onclick="switchTab('sent')">📤 Sent</button>
+            </div>
+            <div class="nav-right">
+                <button class="btn btn-secondary" onclick="window.close()">Close</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <!-- Inbox Tab -->
+            <div id="inbox-tab" class="tab-content active">
+                <div class="section">
+                    <div class="messages-header">
+                        <div>
+                            <h1>📥 Inbox</h1>
+                            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Messages from companies</p>
+                        </div>
+                        <div class="filter-buttons">
+                            <button class="filter-btn active" onclick="filterMessages('all')">All</button>
+                            <button class="filter-btn" onclick="filterMessages('unread')">Unread</button>
+                        </div>
+                    </div>
+                    
+                    <div id="messagesList" class="flights-list">
+                        <p class="empty-state">Loading messages...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compose Tab -->
+            <div id="compose-tab" class="tab-content">
+                <div class="section">
+                    <h1>✍️ Compose Message</h1>
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Send a message to a company</p>
+                    
+                    <form id="composeForm" class="auth-form" style="max-width: 800px;">
+                        <div class="form-group">
+                            <label for="companySelect">To Company *</label>
+                            <select id="companySelect" name="receiver_id" required>
+                                <option value="">Select a company...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="messageSubject">Subject</label>
+                            <input type="text" id="messageSubject" name="subject" placeholder="Enter message subject (optional)" maxlength="200">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="messageContent">Message *</label>
+                            <textarea id="messageContent" name="message" rows="8" placeholder="Enter your message here...&#10;&#10;Please provide details about your inquiry, booking reference (if applicable), or any specific questions you have for the company." required minlength="10" maxlength="2000"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">📤 Send Message</button>
+                            <button type="button" class="btn btn-secondary" onclick="clearComposeForm()">Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sent Tab -->
+            <div id="sent-tab" class="tab-content">
+                <div class="section">
+                    <h1>📤 Sent Messages</h1>
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Messages you've sent to companies</p>
+                    
+                    <div id="sentMessagesList" class="flights-list">
+                        <p class="empty-state">Loading sent messages...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/router.js"></script>
+    <script src="../js/translations.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/form-validation.js"></script>
+    <script src="../js/passenger-messages.js"></script>
+</body>
+</html>

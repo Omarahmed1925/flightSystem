@@ -12,6 +12,7 @@ const AppConfig = {
         endpoints: {
             login: '/auth/login.php',
             register: '/auth/register.php',
+            logout: '/auth/logout.php',
             getFlights: '/flights/get_flights.php',
             createFlight: '/flights/create_flight.php',
             deleteFlight: '/flights/delete_flight.php',
@@ -22,9 +23,8 @@ const AppConfig = {
             acceptBooking: '/bookings/accept_booking.php',
             getMessages: '/messages/get_messages.php',
             sendMessage: '/messages/send_message.php',
-            sendMessage: '/messages/send_message.php',
-            getMessages: '/messages/get_messages.php',
-            markMessageRead: '/messages/mark_read.php'
+            markMessageRead: '/messages/mark_read.php',
+            getUsers: '/auth/get_users.php'
         }
     },
     

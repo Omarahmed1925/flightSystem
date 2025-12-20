@@ -41,7 +41,13 @@ if (empty($data->email) || empty($data->password)) {
     exit();
 }
 
+// Normalize email: trim whitespace and convert to lowercase
+$email_input = trim($data->email);
+$email_normalized = strtolower($email_input);
+$password = $data->password;
+
 try {
+    // Try case-insensitive email match to handle both old and new registrations
     $query = "SELECT u.*, 
               CASE 
                 WHEN u.user_type = 'company' THEN c.bio
@@ -74,23 +80,31 @@ try {
               FROM users u
               LEFT JOIN companies c ON u.id = c.user_id AND u.user_type = 'company'
               LEFT JOIN passengers p ON u.id = p.user_id AND u.user_type = 'passenger'
-              WHERE u.email = :email";
+              WHERE LOWER(TRIM(u.email)) = :email";
     
     $stmt = $db->prepare($query);
-    $stmt->bindParam(":email", $data->email);
+    $stmt->bindParam(":email", $email_normalized);
     $stmt->execute();
     
     if ($stmt->rowCount() > 0) {
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         
-        if (password_verify($data->password, $row['password'])) {
+        // Check if password hash exists
+        if (empty($row['password'])) {
+            http_response_code(401);
+            echo json_encode(array("message" => "Invalid email or password"));
+            exit();
+        }
+        
+        // Verify password
+        if (password_verify($password, $row['password'])) {
             // Generate session token
             $session_token = bin2hex(random_bytes(32));
             $expires_at = date('Y-m-d H:i:s', strtotime('+24 hours'));
             
             $session_query = "INSERT INTO sessions (user_id, session_token, expires_at) VALUES (:user_id, :token, :expires)";
             $session_stmt = $db->prepare($session_query);
-            $session_stmt->bindParam(":user_id", $row['id']);
+            $session_stmt->bindParam(":user_id", $row['id'], PDO::PARAM_INT);
             $session_stmt->bindParam(":token", $session_token);
             $session_stmt->bindParam(":expires", $expires_at);
             $session_stmt->execute();
@@ -100,7 +114,7 @@ try {
                 "message" => "Login successful",
                 "token" => $session_token,
                 "user" => array(
-                    "id" => $row['id'],
+                    "id" => intval($row['id']),
                     "email" => $row['email'],
                     "name" => $row['name'],
                     "tel" => $row['tel'],

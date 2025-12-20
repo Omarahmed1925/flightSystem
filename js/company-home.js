@@ -31,9 +31,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Wait a bit to ensure localStorage is available
     setTimeout(() => {
         try {
+            const token = localStorage.getItem('token');
             const currentUserStr = localStorage.getItem('currentUser');
             
-            if (!currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
+            // Check both token and user data
+            if (!token || !currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
                 window.location.href = 'login.html';
                 return;
             }
@@ -94,8 +96,8 @@ async function loadCompanyFlights() {
     const flightCount = document.getElementById('flightCount');
     
     if (!token) {
-        flightsList.innerHTML = '<p class="empty-state">Please login to view flights.</p>';
-        flightCount.textContent = '0';
+        // Silently redirect to login instead of showing error
+        window.location.href = 'login.html';
         return;
     }
     
@@ -108,14 +110,18 @@ async function loadCompanyFlights() {
             ? AppConfig.getApiUrl('getFlights')
             : 'http://localhost:8000/api/flights/get_flights.php';
         
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
         // Fetch flights for this company
-        const url = `${apiUrl}?company_id=${currentUser.id}&status=active`;
+        const url = `${apiUrl}?company_id=${currentUser.id}&status=active&_t=${timestamp}`;
         
         const response = await fetch(url, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -171,8 +177,42 @@ function viewFlightDetails(flightId) {
     }
 }
 
-function handleLogout() {
+async function handleLogout() {
+    const token = localStorage.getItem('token');
+    
+    // Call logout API to invalidate session on server
+    if (token) {
+        try {
+            const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
+                ? AppConfig.getApiUrl('logout')
+                : 'http://localhost:8000/api/auth/logout.php';
+            
+            await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+        } catch (error) {
+            // Continue with logout even if API call fails
+        }
+    }
+    
+    // Clear all user data
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
+    sessionStorage.clear();
+    
+    // Clear any cached data
+    if ('caches' in window) {
+        caches.keys().then(function(names) {
+            for (let name of names) {
+                caches.delete(name);
+            }
+        });
+    }
+    
     window.location.href = Router.getPath('home');
 }
 
@@ -204,11 +244,15 @@ async function loadMessageCount() {
             ? AppConfig.getApiUrl('getMessages')
             : 'http://localhost:8000/api/messages/get_messages.php';
         
-        const response = await fetch(apiUrl, {
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
+        const response = await fetch(`${apiUrl}?_t=${timestamp}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         

@@ -9,6 +9,34 @@
     <link rel="stylesheet" href="../css/rtl.css">
     <link rel="stylesheet" href="../css/tabs.css">
     <link rel="stylesheet" href="../css/alerts.css">
+    <style>
+        .messages-btn {
+            position: relative;
+        }
+        
+        .unread-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
 </head>
 <body>
     <!-- Sky Background -->
@@ -27,6 +55,10 @@
                 <button class="nav-link" onclick="switchTab('search')">🔍 Search</button>
                 <button class="nav-link" onclick="switchTab('home')">🏠 Home</button>
                 <button class="nav-link" onclick="switchTab('profile')">👤 Profile</button>
+                <button class="nav-link messages-btn" onclick="openMessages()">
+                    💬 Messages
+                    <span id="unreadBadge" class="unread-badge" style="display: none;">0</span>
+                </button>
             </div>
             <div class="nav-right">
                 <span class="user-name" id="passengerName">Passenger</span>

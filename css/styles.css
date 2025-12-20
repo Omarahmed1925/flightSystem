@@ -46,33 +46,137 @@ body {
   color: var(--text-primary);
   overflow-x: hidden;
   min-height: 100vh;
-  cursor: url('../assets/images/cursor.svg') 16 16, auto;
-}
-
-/* Custom Cursor */
-.custom-cursor {
-  position: fixed;
-  width: 32px;
-  height: 32px;
-  pointer-events: none;
-  z-index: 10000;
-  transform: translate(-50%, -50%);
-  transition: transform 0.1s ease-out;
-}
-
-.custom-cursor img {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-}
-
-.custom-cursor.hover {
-  transform: translate(-50%, -50%) scale(1.3) rotate(10deg);
+  cursor: auto;
 }
 
 /* Cursor for interactive elements */
 a, button, input, select, textarea, .btn {
-  cursor: url('../assets/images/cursor.svg') 16 16, pointer;
+  cursor: pointer;
+}
+
+/* Enhanced textarea cursor */
+textarea {
+  cursor: text;
+  caret-color: var(--accent-primary);
+}
+
+textarea:focus {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text;
+}
+
+/* Form Validation Styles */
+.form-group input.error,
+.form-group textarea.error,
+.form-group select.error {
+  border-color: #ff4444 !important;
+  box-shadow: 0 0 10px rgba(255, 68, 68, 0.3) !important;
+  background-color: rgba(255, 68, 68, 0.05) !important;
+}
+
+.field-error {
+  color: #ff4444;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: slideInError 0.3s ease-out;
+}
+
+.field-error::before {
+  content: "⚠️";
+  font-size: 0.9rem;
+}
+
+.required-indicator {
+  color: #ff4444;
+  font-weight: bold;
+}
+
+/* Shake animation for validation errors */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes slideInError {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Success state for validated fields */
+.form-group input:valid:not(:placeholder-shown):not(.error),
+.form-group textarea:valid:not(:placeholder-shown):not(.error),
+.form-group select:valid:not(.error) {
+  border-color: #4caf50;
+  box-shadow: 0 0 5px rgba(76, 175, 80, 0.2);
+}
+
+/* Better cursor styles */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+textarea {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text;
+  caret-color: var(--accent-primary);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+textarea:focus {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text;
+}
+
+select {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer;
+}
+
+button, .btn {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer;
+}
+
+/* Custom cursor for interactive elements */
+a, button, input[type="submit"], input[type="button"], .btn, .clickable {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer;
+}
+
+/* Text cursor for text inputs */
+input[type="text"], input[type="email"], input[type="password"], 
+input[type="tel"], input[type="number"], textarea {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text !important;
+}
+
+/* Pointer cursor for selects and buttons */
+select, button, input[type="submit"], input[type="button"] {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer !important;
+}
+
+/* Validation feedback animations */
+.form-group input:focus:valid:not(.error),
+.form-group textarea:focus:valid:not(.error) {
+  animation: validPulse 0.5s ease-in-out;
+}
+
+@keyframes validPulse {
+  0% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.2); }
+  50% { box-shadow: 0 0 15px rgba(76, 175, 80, 0.4); }
+  100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.2); }
 }
 
 /* Loading Screen */

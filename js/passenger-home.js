@@ -27,9 +27,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Wait a bit to ensure localStorage is available
     setTimeout(() => {
         try {
+            const token = localStorage.getItem('token');
             const currentUserStr = localStorage.getItem('currentUser');
             
-            if (!currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
+            // Check both token and user data
+            if (!token || !currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
                 window.location.href = 'login.html';
                 return;
             }
@@ -56,6 +58,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Initialize theme toggle in profile tab
                 initThemeToggle();
                 updateLanguageButton();
+                // Check for unread messages
+                checkUnreadMessages();
             }, 200);
             
             document.addEventListener('visibilitychange', function() {
@@ -70,6 +74,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             setInterval(() => {
                 loadPassengerFlights();
+                checkUnreadMessages();
             }, 30000);
         } catch (error) {
             window.location.href = 'login.html';
@@ -101,9 +106,8 @@ async function loadPassengerFlights() {
     const token = localStorage.getItem('token');
     
     if (!token) {
-        document.getElementById('pastFlightsList').innerHTML = '<p class="empty-state">Please login to view flights.</p>';
-        document.getElementById('currentFlightsList').innerHTML = '<p class="empty-state">Please login to view flights.</p>';
-        document.getElementById('upcomingFlightsList').innerHTML = '<p class="empty-state">Please login to view flights.</p>';
+        // Silently redirect to login instead of showing error
+        window.location.href = 'login.html';
         return;
     }
     
@@ -113,10 +117,15 @@ async function loadPassengerFlights() {
             ? AppConfig.getApiUrl('getBookings')
             : 'http://localhost:8000/api/bookings/get_bookings.php';
         
-        const response = await fetch(apiUrl, {
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        const urlWithTimestamp = `${apiUrl}?_t=${timestamp}`;
+        
+        const response = await fetch(urlWithTimestamp, {
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -322,12 +331,16 @@ async function loadAllFlights() {
             ? AppConfig.getApiUrl('getFlights')
             : 'http://localhost:8000/api/flights/get_flights.php';
         
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
         // Fetch all active flights (no company_id filter = all flights)
-        const response = await fetch(`${apiUrl}?status=active`, {
+        const response = await fetch(`${apiUrl}?status=active&_t=${timestamp}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -464,11 +477,15 @@ async function handleSearch(e) {
             ? AppConfig.getApiUrl('getFlights')
             : 'http://localhost:8000/api/flights/get_flights.php';
         
-        const response = await fetch(`${apiUrl}?status=active`, {
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
+        const response = await fetch(`${apiUrl}?status=active&_t=${timestamp}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -625,8 +642,42 @@ function viewFlightInfo(flightId, companyId) {
     }
 }
 
-function handleLogout() {
+async function handleLogout() {
+    const token = localStorage.getItem('token');
+    
+    // Call logout API to invalidate session on server
+    if (token) {
+        try {
+            const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
+                ? AppConfig.getApiUrl('logout')
+                : 'http://localhost:8000/api/auth/logout.php';
+            
+            await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+        } catch (error) {
+            // Continue with logout even if API call fails
+        }
+    }
+    
+    // Clear all user data
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
+    sessionStorage.clear();
+    
+    // Clear any cached data
+    if ('caches' in window) {
+        caches.keys().then(function(names) {
+            for (let name of names) {
+                caches.delete(name);
+            }
+        });
+    }
+    
     window.location.href = Router.getPath('home');
 }
 
@@ -687,6 +738,55 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 300);
 });
 
+function openMessages() {
+    // Open messages page in a new tab
+    const messagesUrl = typeof Router !== 'undefined' && Router.getPath 
+        ? Router.getPath('passengerMessages')
+        : 'passenger-messages.html';
+    window.open(messagesUrl, '_blank');
+}
+
+async function checkUnreadMessages() {
+    const token = localStorage.getItem('token');
+    
+    if (!token) return;
+    
+    try {
+        const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
+            ? AppConfig.getApiUrl('getMessages')
+            : 'http://localhost:8000/api/messages/get_messages.php';
+        
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
+        const response = await fetch(`${apiUrl}?type=received&_t=${timestamp}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const unreadCount = data.unread_count || 0;
+            
+            const badge = document.getElementById('unreadBadge');
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error checking unread messages:', error);
+    }
+}
+
 // Make functions globally accessible
 window.switchTab = switchTab;
 window.viewFlightInfo = viewFlightInfo;
@@ -694,5 +794,7 @@ window.handleLogout = handleLogout;
 window.handleSearch = handleSearch;
 window.clearFilters = clearFilters;
 window.resetProfileForm = resetProfileForm;
+window.openMessages = openMessages;
+window.checkUnreadMessages = checkUnreadMessages;
 
 

@@ -6,7 +6,6 @@
 // Wait for DOM to be fully loaded
 document.addEventListener('DOMContentLoaded', function() {
     initLoadingScreen();
-    initCustomCursor();
     initThemeToggle();
     initSmoothScroll();
 });
@@ -29,61 +28,6 @@ function initLoadingScreen() {
             loadingScreen.style.display = 'none';
         }, 800);
     }, 2000); // Match animation duration
-}
-
-/**
- * Initialize Custom Cursor
- * Creates a paper plane cursor that follows mouse movement
- */
-function initCustomCursor() {
-    // Create cursor element
-    const cursor = document.createElement('div');
-    cursor.className = 'custom-cursor';
-    cursor.innerHTML = '<img src="assets/images/cursor.svg" alt="cursor">';
-    document.body.appendChild(cursor);
-    
-    let mouseX = 0;
-    let mouseY = 0;
-    let cursorX = 0;
-    let cursorY = 0;
-    
-    // Track mouse position
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-    
-    // Smooth cursor animation using requestAnimationFrame
-    function animateCursor() {
-        // Smooth interpolation for cursor movement
-        cursorX += (mouseX - cursorX) * 0.1;
-        cursorY += (mouseY - cursorY) * 0.1;
-        
-        cursor.style.left = cursorX + 'px';
-        cursor.style.top = cursorY + 'px';
-        
-        requestAnimationFrame(animateCursor);
-    }
-    
-    animateCursor();
-    
-    // Add hover effects to interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, .btn, .theme-toggle, .feature-card');
-    
-    interactiveElements.forEach(element => {
-        element.addEventListener('mouseenter', () => {
-            cursor.classList.add('hover');
-        });
-        
-        element.addEventListener('mouseleave', () => {
-            cursor.classList.remove('hover');
-        });
-    });
-    
-    // Hide default cursor on touch devices
-    if ('ontouchstart' in window) {
-        cursor.style.display = 'none';
-    }
 }
 
 /**
@@ -173,6 +117,9 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll('.feature-card').forEach(card => {
     observer.observe(card);
 });
+
+
+
 
 
 

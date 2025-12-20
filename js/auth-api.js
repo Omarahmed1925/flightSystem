@@ -61,10 +61,17 @@ async function handleLogin(e) {
         
         const data = await response.json();
         
-        if (response.ok) {
+        if (response.ok && data.token && data.user) {
             // Store token and user data
             localStorage.setItem('token', data.token);
             localStorage.setItem('currentUser', JSON.stringify(data.user));
+            
+            // Verify token was stored
+            const storedToken = localStorage.getItem('token');
+            if (!storedToken) {
+                showMessage('Failed to store authentication token. Please try again.', 'error');
+                return;
+            }
             
             showMessage('Login successful! Redirecting...', 'success');
             
@@ -74,7 +81,7 @@ async function handleLogin(e) {
                 window.location.href = redirectPath;
             }, 1000);
         } else {
-            showMessage(data.message || 'Login failed. Please try again.', 'error');
+            showMessage(data.message || 'Login failed. Please check your credentials and try again.', 'error');
         }
     } catch (error) {
         console.error('Login error:', error);
@@ -150,7 +157,10 @@ async function handleCompanyComplete(e) {
                 window.location.href = 'login.html';
             }, 1500);
         } else {
-            showMessage(data.message || 'Registration failed. Please try again.', 'error');
+            // Show detailed error message
+            const errorMsg = data.message || 'Registration failed. Please try again.';
+            console.error('Registration failed:', data);
+            showMessage(errorMsg, 'error');
         }
     } catch (error) {
         console.error('Registration error:', error);
@@ -198,7 +208,10 @@ async function handlePassengerComplete(e) {
                 window.location.href = 'login.html';
             }, 1500);
         } else {
-            showMessage(data.message || 'Registration failed. Please try again.', 'error');
+            // Show detailed error message
+            const errorMsg = data.message || 'Registration failed. Please try again.';
+            console.error('Registration failed:', data);
+            showMessage(errorMsg, 'error');
         }
     } catch (error) {
         console.error('Registration error:', error);

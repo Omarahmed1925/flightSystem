@@ -5,6 +5,9 @@
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
 
 include_once '../../config/database.php';
 include_once '../../api/middleware/auth.php';
@@ -21,8 +24,11 @@ if (!$user) {
 }
 
 try {
+    // Ensure user_id is an integer
+    $user_id = intval($user['id']);
+    
     if ($user['user_type'] === 'passenger') {
-        // Get passenger bookings
+        // Get passenger bookings - ONLY for this specific passenger
         $query = "SELECT b.*, f.flight_name, f.flight_code, f.departure_date, f.departure_time,
                   u.name as company_name,
                   (SELECT GROUP_CONCAT(city ORDER BY stop_order SEPARATOR ' → ') 
@@ -35,7 +41,7 @@ try {
                   ORDER BY b.booking_date DESC";
         
         $stmt = $db->prepare($query);
-        $stmt->bindParam(":user_id", $user['id']);
+        $stmt->bindParam(":user_id", $user_id, PDO::PARAM_INT);
         $stmt->execute();
         
         $bookings = array();
@@ -66,7 +72,7 @@ try {
         ));
         
     } else {
-        // Get company flight bookings
+        // Get company flight bookings - ONLY for this specific company
         $query = "SELECT b.*, f.flight_name, f.flight_code,
                   u.name as passenger_name, u.email as passenger_email, u.tel as passenger_tel
                   FROM bookings b
@@ -76,7 +82,7 @@ try {
                   ORDER BY b.booking_date DESC";
         
         $stmt = $db->prepare($query);
-        $stmt->bindParam(":user_id", $user['id']);
+        $stmt->bindParam(":user_id", $user_id, PDO::PARAM_INT);
         $stmt->execute();
         
         $bookings = array();

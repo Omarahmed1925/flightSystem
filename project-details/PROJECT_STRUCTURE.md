@@ -77,7 +77,6 @@ flightSystem/
 ├── 📂 assets/                      # Static Assets
 │   └── 📂 images/                  # Image files
 │       ├── plane.svg               # Airplane icon
-│       ├── cursor.svg              # Custom cursor
 │       └── flag-*.svg              # Country flags (USA, UK, France, etc.)
 │
 ├── 📂 config/                       # Configuration Files
