@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - SkyWing</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <!-- Sky Background -->
+    <div class="sky-background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Edit Profile Container -->
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 600px;">
+            <div class="auth-header">
+                <h1>✏️ Edit Profile</h1>
+                <h2>Update Your Information</h2>
+            </div>
+
+            <form id="editForm" class="auth-form">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" required data-validate="name" minlength="2" maxlength="50">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required readonly style="background: rgba(10, 25, 41, 0.3); cursor: not-allowed;">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">Email cannot be changed</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="tel">Phone Number *</label>
+                    <input type="tel" id="tel" name="tel" required data-validate="tel" maxlength="20">
+                </div>
+
+                <div class="form-group">
+                    <label for="photo">Profile Photo</label>
+                    <input type="file" id="photo" name="photo" accept="image/*">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">Optional - Upload a profile picture</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="passport">Passport Image</label>
+                    <input type="file" id="passport" name="passport" accept="image/*">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">Optional - Upload passport for verification</small>
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                    <button type="submit" id="confirmButton" class="header-btn">
+                        <span>✅</span>
+                        <span>Confirm</span>
+                    </button>
+                    <button type="button" id="cancelButton" class="header-btn secondary">
+                        <span>❌</span>
+                        <span>Cancel</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/router.js"></script>
+    <script src="../js/alerts.js"></script>
+    <script src="../js/scripts.js"></script>
+    <script src="../js/form-validation.js"></script>
+    <script src="../js/confirmation-modal.js"></script>
+    <script src="../js/passenger-edit.js"></script>
+</body>
+</html>

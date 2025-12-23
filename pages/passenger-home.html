@@ -62,7 +62,9 @@
             </div>
             <div class="nav-right">
                 <span class="user-name" id="passengerName">Passenger</span>
-                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                <button class="language-toggle" id="languageToggle" onclick="LanguageManager.toggleLanguage(); updateLanguageButton();">العربية</button>
+                <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+                <button class="btn-logout" onclick="handleLogout()" data-translate="logout">Logout</button>
             </div>
         </nav>
     </header>
@@ -178,46 +180,54 @@
                     <div class="section">
                         <h2>👤 My Profile</h2>
                         
-                        <!-- Settings Section -->
-                        <div style="background: rgba(10, 25, 41, 0.5); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; border: 1px solid rgba(100, 255, 218, 0.1);">
-                            <h3 style="color: var(--accent-primary); margin-bottom: 1rem;">⚙️ Settings</h3>
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                                <button class="language-toggle" id="languageToggle" onclick="LanguageManager.toggleLanguage(); updateLanguageButton();">العربية</button>
-                                <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+                        <!-- Profile Display -->
+                        <div class="profile-view" style="max-width: 600px; margin: 0 auto;">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <div class="profile-value" id="profileNameDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email</label>
+                                <div class="profile-value" id="profileEmailDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <div class="profile-value" id="profileTelDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Account Balance</label>
+                                <div class="profile-value" id="profileAccountDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Profile Photo</label>
+                                <div class="profile-value" id="profilePhotoDisplay">No photo uploaded</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Passport/ID Document</label>
+                                <div class="profile-value" id="profilePassportDisplay">No document uploaded</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Member Since</label>
+                                <div class="profile-value" id="profileMemberSinceDisplay">-</div>
+                            </div>
+
+                            <div style="text-align: center; margin-top: 2rem;">
+                                <button type="button" class="btn btn-primary" onclick="window.location.href='passenger-edit.html'" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                                    <span>✏️</span> Edit Profile
+                                </button>
                             </div>
                         </div>
-                        
-                        <!-- Profile Form -->
-                        <form id="profileForm" class="auth-form" style="max-width: 600px; margin: 0 auto;">
-                            <div class="form-group">
-                                <label for="profileName" data-translate="fullName">Full Name</label>
-                                <input type="text" id="profileName" name="name" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="profileEmail" data-translate="email">Email</label>
-                                <input type="email" id="profileEmail" name="email" required readonly style="background: rgba(10, 25, 41, 0.3);">
-                            </div>
-                            <div class="form-group">
-                                <label for="profileTel" data-translate="phoneNumber">Phone Number</label>
-                                <input type="tel" id="profileTel" name="tel" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="profilePhoto">Profile Photo</label>
-                                <input type="file" id="profilePhoto" name="photo" accept="image/*">
-                            </div>
-                            <div class="form-group">
-                                <label for="profilePassport">Passport Image</label>
-                                <input type="file" id="profilePassport" name="passport" accept="image/*">
-                            </div>
-                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-                                <button type="submit" class="btn btn-primary btn-full" data-translate="saveChanges">Save Changes</button>
-                                <button type="button" class="btn btn-secondary" onclick="resetProfileForm()">Reset</button>
-                            </div>
-                        </form>
                         
                         <!-- Logout Section -->
                         <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(100, 255, 218, 0.2); text-align: center;">
                             <button class="btn-logout" onclick="handleLogout()" data-translate="logout" style="padding: 1rem 2.5rem; font-size: 1rem;">Logout</button>
+                        </div>
                         </div>
                     </div>
                 </div>

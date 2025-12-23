@@ -1,47 +1,69 @@
+/**
+ * Passenger Profile JavaScript
+ * Handles profile viewing and navigation to edit page
+ */
+
 document.addEventListener('DOMContentLoaded', function() {
+    loadProfileData();
+    setupEditButton();
+});
+
+function loadProfileData() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    const token = localStorage.getItem('token');
     
-    if (!currentUser.email || currentUser.type !== 'passenger') {
-        window.location.href = Router.getPath('login');
+    if (!currentUser.email || !token) {
+        window.location.href = 'login.html';
         return;
     }
     
-    // Populate form
-    document.getElementById('name').value = currentUser.name || '';
-    document.getElementById('email').value = currentUser.email || '';
-    document.getElementById('tel').value = currentUser.tel || '';
+    // Populate profile display
+    const nameDisplay = document.getElementById('nameDisplay');
+    const emailDisplay = document.getElementById('emailDisplay');
+    const telDisplay = document.getElementById('telDisplay');
+    const accountDisplay = document.getElementById('accountDisplay');
+    const photoDisplay = document.getElementById('photoDisplay');
+    const passportDisplay = document.getElementById('passportDisplay');
+    const memberSinceDisplay = document.getElementById('memberSinceDisplay');
     
-    // Handle form submission
-    document.getElementById('profileForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const formData = new FormData(e.target);
-        const users = JSON.parse(localStorage.getItem('users') || '[]');
-        const userIndex = users.findIndex(u => u.id === currentUser.id);
-        
-        if (userIndex !== -1) {
-            users[userIndex].name = formData.get('name');
-            users[userIndex].tel = formData.get('tel');
-            
-            localStorage.setItem('users', JSON.stringify(users));
-            
-            // Update current user
-            Object.assign(currentUser, users[userIndex]);
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            
-            if (typeof AlertSystem !== 'undefined') {
-                AlertSystem.success('Profile updated successfully!').then(() => {
-                    window.location.href = Router.getPath('passengerHome');
-                });
-            } else {
-                alert('Profile updated successfully!');
-                window.location.href = Router.getPath('passengerHome');
-            }
+    if (nameDisplay) nameDisplay.textContent = currentUser.name || 'Not provided';
+    if (emailDisplay) emailDisplay.textContent = currentUser.email || 'Not provided';
+    if (telDisplay) telDisplay.textContent = currentUser.tel || 'Not provided';
+    if (accountDisplay) {
+        const balance = currentUser.account || currentUser.account_balance || 0;
+        accountDisplay.textContent = `$${parseFloat(balance).toFixed(2)}`;
+    }
+    if (photoDisplay) photoDisplay.textContent = currentUser.photo ? 'Photo uploaded' : 'No photo uploaded';
+    if (passportDisplay) passportDisplay.textContent = currentUser.passport_img ? 'Document uploaded' : 'No document uploaded';
+    if (memberSinceDisplay) {
+        const createdAt = currentUser.created_at;
+        if (createdAt) {
+            const date = new Date(createdAt);
+            memberSinceDisplay.textContent = date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        } else {
+            memberSinceDisplay.textContent = 'Not available';
         }
+    }
+    
+    console.log('Passenger profile data loaded:', currentUser);
+}
+
+function setupEditButton() {
+    const editButton = document.getElementById('editButton');
+    
+    if (!editButton) {
+        console.error('Edit button not found');
+        return;
+    }
+    
+    editButton.addEventListener('click', () => {
+        // Navigate to edit page
+        window.location.href = 'passenger-edit.html';
     });
-});
-
-
-
-
-
+    
+    console.log('Edit button setup complete');
+}

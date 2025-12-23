@@ -1,30 +1,8 @@
-// Initialize theme toggle
-document.addEventListener('DOMContentLoaded', function() {
-    initThemeToggle();
-});
-
-function initThemeToggle() {
-    const themeToggle = document.getElementById('themeToggle');
-    if (!themeToggle) return;
-    
-    // Check for saved theme preference or default to dark
-    const currentTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    updateThemeButtonText(themeToggle, currentTheme);
-    
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        updateThemeButtonText(themeToggle, newTheme);
-    });
-}
-
-function updateThemeButtonText(button, theme) {
-    button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
-}
+// Apply theme immediately to prevent flash
+(function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+})();
 
 // Load company data - check auth first
 document.addEventListener('DOMContentLoaded', function() {
@@ -46,9 +24,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.location.href = 'login.html';
                 return;
             }
-            // Initialize language and theme toggle
+            // Initialize language
             LanguageManager.init();
-            initThemeToggle();
             updateLanguageButton();
             // User is authenticated, proceed with loading data
             loadCompanyData();

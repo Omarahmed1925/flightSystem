@@ -1,26 +1,8 @@
-// Initialize theme toggle
-function initThemeToggle() {
-    const themeToggle = document.getElementById('themeToggle');
-    if (!themeToggle) return;
-    
-    // Check for saved theme preference or default to dark
-    const currentTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    updateThemeButtonText(themeToggle, currentTheme);
-    
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        updateThemeButtonText(themeToggle, newTheme);
-    });
-}
-
-function updateThemeButtonText(button, theme) {
-    button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
-}
+// Apply theme immediately to prevent flash
+(function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+})();
 
 // Load passenger data - check auth first
 document.addEventListener('DOMContentLoaded', function() {
@@ -54,9 +36,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     searchForm.addEventListener('submit', handleSearch);
                 }
                 loadAllFlights();
-                loadProfileData();
-                // Initialize theme toggle in profile tab
-                initThemeToggle();
                 updateLanguageButton();
                 // Check for unread messages
                 checkUnreadMessages();
@@ -92,6 +71,9 @@ function loadPassengerData() {
     document.getElementById('passengerTel').textContent = currentUser.tel || 'Not provided';
     document.getElementById('accountBalance').textContent = (currentUser.account || 0).toFixed(2);
     
+    // Load profile data in profile tab
+    loadProfileDataInTab();
+    
     // Load flights
     loadPassengerFlights();
     
@@ -99,6 +81,42 @@ function loadPassengerData() {
     const searchForm = document.getElementById('searchForm');
     if (searchForm) {
         searchForm.addEventListener('submit', handleSearch);
+    }
+}
+
+function loadProfileDataInTab() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    
+    // Populate profile display in the profile tab
+    const profileNameDisplay = document.getElementById('profileNameDisplay');
+    const profileEmailDisplay = document.getElementById('profileEmailDisplay');
+    const profileTelDisplay = document.getElementById('profileTelDisplay');
+    const profileAccountDisplay = document.getElementById('profileAccountDisplay');
+    const profilePhotoDisplay = document.getElementById('profilePhotoDisplay');
+    const profilePassportDisplay = document.getElementById('profilePassportDisplay');
+    const profileMemberSinceDisplay = document.getElementById('profileMemberSinceDisplay');
+    
+    if (profileNameDisplay) profileNameDisplay.textContent = currentUser.name || 'Not provided';
+    if (profileEmailDisplay) profileEmailDisplay.textContent = currentUser.email || 'Not provided';
+    if (profileTelDisplay) profileTelDisplay.textContent = currentUser.tel || 'Not provided';
+    if (profileAccountDisplay) {
+        const balance = currentUser.account || currentUser.account_balance || 0;
+        profileAccountDisplay.textContent = `$${parseFloat(balance).toFixed(2)}`;
+    }
+    if (profilePhotoDisplay) profilePhotoDisplay.textContent = currentUser.photo ? 'Photo uploaded' : 'No photo uploaded';
+    if (profilePassportDisplay) profilePassportDisplay.textContent = currentUser.passport_img ? 'Document uploaded' : 'No document uploaded';
+    if (profileMemberSinceDisplay) {
+        const createdAt = currentUser.created_at;
+        if (createdAt) {
+            const date = new Date(createdAt);
+            profileMemberSinceDisplay.textContent = date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        } else {
+            profileMemberSinceDisplay.textContent = 'Not available';
+        }
     }
 }
 
@@ -394,58 +412,6 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-function loadProfileData() {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-    
-    const profileName = document.getElementById('profileName');
-    const profileEmail = document.getElementById('profileEmail');
-    const profileTel = document.getElementById('profileTel');
-    const profileForm = document.getElementById('profileForm');
-    
-    if (profileName) profileName.value = currentUser.name || '';
-    if (profileEmail) profileEmail.value = currentUser.email || '';
-    if (profileTel) profileTel.value = currentUser.tel || '';
-    
-    // Setup profile form (remove old listener if exists)
-    if (profileForm) {
-        const newForm = profileForm.cloneNode(true);
-        profileForm.parentNode.replaceChild(newForm, profileForm);
-        document.getElementById('profileForm').addEventListener('submit', handleProfileUpdate);
-    }
-}
-
-function handleProfileUpdate(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(e.target);
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-    
-    const userIndex = users.findIndex(u => u.id === currentUser.id);
-    if (userIndex !== -1) {
-        users[userIndex].name = formData.get('name');
-        users[userIndex].tel = formData.get('tel');
-        
-        localStorage.setItem('users', JSON.stringify(users));
-        
-        // Update current user
-        currentUser.name = users[userIndex].name;
-        currentUser.tel = users[userIndex].tel;
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-        
-        // Update display
-        document.getElementById('passengerName').textContent = currentUser.name;
-        document.getElementById('passengerNameDisplay').textContent = currentUser.name;
-        document.getElementById('passengerTel').textContent = currentUser.tel || 'Not provided';
-        
-        AlertSystem.success('Profile updated successfully!');
-    }
-}
-
-function resetProfileForm() {
-    loadProfileData();
-}
-
 async function handleSearch(e) {
     e.preventDefault();
     const token = localStorage.getItem('token');
@@ -724,6 +690,8 @@ function switchTab(tabName) {
         loadAllFlights();
     } else if (tabName === 'dashboard') {
         loadPassengerFlights();
+    } else if (tabName === 'profile') {
+        loadProfileDataInTab();
     }
     
     // Scroll to top
@@ -793,7 +761,6 @@ window.viewFlightInfo = viewFlightInfo;
 window.handleLogout = handleLogout;
 window.handleSearch = handleSearch;
 window.clearFilters = clearFilters;
-window.resetProfileForm = resetProfileForm;
 window.openMessages = openMessages;
 window.checkUnreadMessages = checkUnreadMessages;
 

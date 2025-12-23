@@ -60,3 +60,6 @@ try {
     echo json_encode(array("message" => "Failed to mark message as read: " . $e->getMessage()));
 }
 ?>
+
+
+

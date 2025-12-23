@@ -16,7 +16,7 @@ a, button, input, select, textarea, .btn, .flight-card.clickable {
   z-index: 100;
   background: rgba(10, 25, 41, 0.8);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+  border-bottom: 1px solid rgba(66, 165, 245, 0.1);
   padding: 1rem 0;
 }
 

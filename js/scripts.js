@@ -3,6 +3,12 @@
  * Handles loading screen, custom cursor, and interactive features
  */
 
+// Apply theme immediately to prevent flash
+(function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+})();
+
 // Wait for DOM to be fully loaded
 document.addEventListener('DOMContentLoaded', function() {
     initLoadingScreen();
@@ -35,22 +41,26 @@ function initLoadingScreen() {
  * Switches between dark and light mode
  */
 function initThemeToggle() {
-    const themeToggle = document.querySelector('.theme-toggle');
+    const themeToggle = document.querySelector('.theme-toggle') || document.getElementById('themeToggle');
     
     if (!themeToggle) return;
     
-    // Check for saved theme preference or default to dark
-    const currentTheme = localStorage.getItem('theme') || 'dark';
+    // Check for saved theme preference or default to light
+    const currentTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', currentTheme);
     updateThemeButtonText(themeToggle, currentTheme);
     
-    themeToggle.addEventListener('click', () => {
+    // Remove any existing listeners to prevent duplicates
+    const newButton = themeToggle.cloneNode(true);
+    themeToggle.parentNode.replaceChild(newButton, themeToggle);
+    
+    newButton.addEventListener('click', () => {
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
-        updateThemeButtonText(themeToggle, newTheme);
+        updateThemeButtonText(newButton, newTheme);
     });
 }
 
@@ -60,6 +70,10 @@ function initThemeToggle() {
 function updateThemeButtonText(button, theme) {
     button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
 }
+
+// Make theme functions globally available
+window.initThemeToggle = initThemeToggle;
+window.updateThemeButtonText = updateThemeButtonText;
 
 /**
  * Initialize Smooth Scroll for anchor links
@@ -117,6 +131,9 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll('.feature-card').forEach(card => {
     observer.observe(card);
 });
+
+
+
 
 
 
