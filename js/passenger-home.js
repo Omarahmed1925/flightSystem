@@ -333,13 +333,13 @@ function createFlightCard(flight, statusType) {
     let statusClass, statusText;
     if (statusType === 'completed') {
         statusClass = 'completed';
-        statusText = 'Completed';
+        statusText = LanguageManager.t('completed') || 'Completed';
     } else if (statusType === 'upcoming') {
         statusClass = 'active';
-        statusText = 'Upcoming';
+        statusText = LanguageManager.t('upcoming') || 'Upcoming';
     } else { // current
         statusClass = 'active';
-        statusText = 'Current';
+        statusText = LanguageManager.t('current') || 'Current';
     }
     
     // Format date for display

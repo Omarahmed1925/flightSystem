@@ -23,12 +23,12 @@
         <nav class="dashboard-nav">
             <div class="logo">✈️ SkyWing</div>
             <div class="nav-center">
-                <button class="nav-link" onclick="switchTab('inbox')">📥 Inbox</button>
-                <button class="nav-link" onclick="switchTab('compose')">✍️ Compose</button>
-                <button class="nav-link" onclick="switchTab('sent')">📤 Sent</button>
+                <button class="nav-link" onclick="switchTab('inbox')" data-translate="inbox">📥 Inbox</button>
+                <button class="nav-link" onclick="switchTab('compose')" data-translate="compose">✍️ Compose</button>
+                <button class="nav-link" onclick="switchTab('sent')" data-translate="sent">📤 Sent</button>
             </div>
             <div class="nav-right">
-                <button class="btn btn-secondary" onclick="window.close()">Close</button>
+                <button class="btn btn-secondary" onclick="window.close()" data-translate="close">Close</button>
             </div>
         </nav>
     </header>
@@ -41,17 +41,17 @@
                 <div class="section">
                     <div class="messages-header">
                         <div>
-                            <h1>📥 Inbox</h1>
-                            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Messages from companies</p>
+                            <h1 data-translate="inbox">📥 Inbox</h1>
+                            <p style="color: var(--text-secondary); margin-top: 0.5rem;" data-translate="messagesFromCompanies">Messages from companies</p>
                         </div>
                         <div class="filter-buttons">
-                            <button class="filter-btn active" onclick="filterMessages('all')">All</button>
-                            <button class="filter-btn" onclick="filterMessages('unread')">Unread</button>
+                            <button class="filter-btn active" onclick="filterMessages('all')" data-translate="all">All</button>
+                            <button class="filter-btn" onclick="filterMessages('unread')" data-translate="unread">Unread</button>
                         </div>
                     </div>
                     
                     <div id="messagesList" class="flights-list">
-                        <p class="empty-state">Loading messages...</p>
+                        <p class="empty-state" data-translate="loadingMessages">Loading messages...</p>
                     </div>
                 </div>
             </div>
@@ -59,30 +59,30 @@
             <!-- Compose Tab -->
             <div id="compose-tab" class="tab-content">
                 <div class="section">
-                    <h1>✍️ Compose Message</h1>
-                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Send a message to a company</p>
+                    <h1 data-translate="compose">✍️ Compose Message</h1>
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;" data-translate="sendMessageToCompany">Send a message to a company</p>
                     
                     <form id="composeForm" class="auth-form" style="max-width: 800px;">
                         <div class="form-group">
-                            <label for="companySelect">To Company *</label>
+                            <label for="companySelect" data-translate="toCompany">To Company *</label>
                             <select id="companySelect" name="receiver_id" required>
-                                <option value="">Select a company...</option>
+                                <option value="" data-translate="selectCompany">Select a company...</option>
                             </select>
                         </div>
                         
                         <div class="form-group">
-                            <label for="messageSubject">Subject</label>
-                            <input type="text" id="messageSubject" name="subject" placeholder="Enter message subject (optional)" maxlength="200">
+                            <label for="messageSubject" data-translate="subject">Subject</label>
+                            <input type="text" id="messageSubject" name="subject" data-translate-placeholder="enterSubject" placeholder="Enter message subject (optional)" maxlength="200">
                         </div>
                         
                         <div class="form-group">
-                            <label for="messageContent">Message *</label>
-                            <textarea id="messageContent" name="message" rows="8" placeholder="Enter your message here...&#10;&#10;Please provide details about your inquiry, booking reference (if applicable), or any specific questions you have for the company." required minlength="10" maxlength="2000"></textarea>
+                            <label for="messageContent" data-translate="message">Message *</label>
+                            <textarea id="messageContent" name="message" rows="8" data-translate-placeholder="enterMessage" placeholder="Enter your message here...&#10;&#10;Please provide details about your inquiry, booking reference (if applicable), or any specific questions you have for the company." required minlength="10" maxlength="2000"></textarea>
                         </div>
                         
                         <div class="form-actions">
-                            <button type="submit" class="btn btn-primary">📤 Send Message</button>
-                            <button type="button" class="btn btn-secondary" onclick="clearComposeForm()">Clear</button>
+                            <button type="submit" class="btn btn-primary" data-translate="sendMessage">📤 Send Message</button>
+                            <button type="button" class="btn btn-secondary" onclick="clearComposeForm()" data-translate="clear">Clear</button>
                         </div>
                     </form>
                 </div>
@@ -91,11 +91,11 @@
             <!-- Sent Tab -->
             <div id="sent-tab" class="tab-content">
                 <div class="section">
-                    <h1>📤 Sent Messages</h1>
-                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Messages you've sent to companies</p>
+                    <h1 data-translate="sent">📤 Sent Messages</h1>
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;" data-translate="messagesSentToCompanies">Messages you've sent to companies</p>
                     
                     <div id="sentMessagesList" class="flights-list">
-                        <p class="empty-state">Loading sent messages...</p>
+                        <p class="empty-state" data-translate="loadingSentMessages">Loading sent messages...</p>
                     </div>
                 </div>
             </div>

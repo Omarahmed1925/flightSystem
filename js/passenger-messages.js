@@ -46,7 +46,7 @@ async function loadMessages() {
     const messagesList = document.getElementById('messagesList');
     
     try {
-        messagesList.innerHTML = '<p class="empty-state">Loading messages...</p>';
+        messagesList.innerHTML = `<p class="empty-state">${LanguageManager.t('loadingMessages') || 'Loading messages...'}</p>`;
         
         const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
             ? AppConfig.getApiUrl('getMessages')
@@ -71,10 +71,10 @@ async function loadMessages() {
         
     } catch (error) {
         console.error('Error loading messages:', error);
-        messagesList.innerHTML = '<p class="empty-state">Error loading messages. Please refresh the page.</p>';
+        messagesList.innerHTML = `<p class="empty-state">${LanguageManager.t('errorLoadingMessages') || 'Error loading messages. Please refresh the page.'}</p>`;
         
         if (typeof AlertSystem !== 'undefined') {
-            AlertSystem.error('Failed to load messages: ' + error.message);
+            AlertSystem.error((LanguageManager.t('failedToLoadMessages') || 'Failed to load messages') + ': ' + error.message);
         }
     }
 }
@@ -84,7 +84,7 @@ async function loadSentMessages() {
     const sentMessagesList = document.getElementById('sentMessagesList');
     
     try {
-        sentMessagesList.innerHTML = '<p class="empty-state">Loading sent messages...</p>';
+        sentMessagesList.innerHTML = `<p class="empty-state">${LanguageManager.t('loadingSentMessages') || 'Loading sent messages...'}</p>`;
         
         const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
             ? AppConfig.getApiUrl('getMessages')
@@ -109,10 +109,10 @@ async function loadSentMessages() {
         
     } catch (error) {
         console.error('Error loading sent messages:', error);
-        sentMessagesList.innerHTML = '<p class="empty-state">Error loading sent messages. Please refresh the page.</p>';
+        sentMessagesList.innerHTML = `<p class="empty-state">${LanguageManager.t('errorLoadingSentMessages') || 'Error loading sent messages. Please refresh the page.'}</p>`;
         
         if (typeof AlertSystem !== 'undefined') {
-            AlertSystem.error('Failed to load sent messages: ' + error.message);
+            AlertSystem.error((LanguageManager.t('failedToLoadSentMessages') || 'Failed to load sent messages') + ': ' + error.message);
         }
     }
 }
@@ -140,7 +140,7 @@ async function loadCompanies() {
             companies = data.users || [];
             
             // Populate company select
-            companySelect.innerHTML = '<option value="">Select a company...</option>';
+            companySelect.innerHTML = `<option value="">${LanguageManager.t('selectCompany') || 'Select a company...'}</option>`;
             companies.forEach(company => {
                 const option = document.createElement('option');
                 option.value = company.id;
@@ -149,12 +149,12 @@ async function loadCompanies() {
             });
         } else {
             // Fallback: create a simple option for manual entry
-            companySelect.innerHTML = '<option value="">No companies available</option>';
+            companySelect.innerHTML = `<option value="">${LanguageManager.t('noCompaniesAvailable') || 'No companies available'}</option>`;
         }
         
     } catch (error) {
         console.error('Error loading companies:', error);
-        companySelect.innerHTML = '<option value="">Error loading companies</option>';
+        companySelect.innerHTML = `<option value="">${LanguageManager.t('errorLoadingCompanies') || 'Error loading companies'}</option>`;
     }
 }
 
@@ -180,15 +180,16 @@ function displayMessages() {
     
     if (filteredMessages.length === 0) {
         const emptyText = currentFilter === 'unread' 
-            ? 'No unread messages.'
-            : 'No messages yet. Messages from companies will appear here.';
+            ? (LanguageManager.t('noUnreadMessages') || 'No unread messages.')
+            : (LanguageManager.t('noMessagesYet') || 'No messages yet. Messages from companies will appear here.');
         messagesList.innerHTML = `<p class="empty-state">${emptyText}</p>`;
         return;
     }
     
     messagesList.innerHTML = filteredMessages.map(message => {
         const date = new Date(message.createdAt);
-        const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const locale = LanguageManager.currentLang === 'ar' ? 'ar-SA' : 'en-US';
+        const formattedDate = date.toLocaleDateString(locale) + ' ' + date.toLocaleTimeString(locale, {hour: '2-digit', minute:'2-digit'});
         
         const unreadClass = !message.isRead ? 'unread' : '';
         const senderIcon = '✈️'; // Company icon
@@ -199,7 +200,7 @@ function displayMessages() {
                     <div class="message-sender">
                         <div class="sender-avatar">${senderIcon}</div>
                         <div class="sender-info">
-                            <h3>${escapeHtml(message.sender?.name || 'Company')}</h3>
+                            <h3>${escapeHtml(message.sender?.name || (LanguageManager.t('company') || 'Company'))}</h3>
                             <p>${escapeHtml(message.sender?.type || 'company')}</p>
                         </div>
                     </div>
@@ -216,15 +217,17 @@ function displaySentMessages() {
     const sentMessagesList = document.getElementById('sentMessagesList');
     
     if (sentMessages.length === 0) {
-        sentMessagesList.innerHTML = '<p class="empty-state">No sent messages yet.</p>';
+        sentMessagesList.innerHTML = `<p class="empty-state">${LanguageManager.t('noSentMessagesYet') || 'No sent messages yet.'}</p>`;
         return;
     }
     
     sentMessagesList.innerHTML = sentMessages.map(message => {
         const date = new Date(message.createdAt);
-        const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        const locale = LanguageManager.currentLang === 'ar' ? 'ar-SA' : 'en-US';
+        const formattedDate = date.toLocaleDateString(locale) + ' ' + date.toLocaleTimeString(locale, {hour: '2-digit', minute:'2-digit'});
         
         const receiverIcon = '✈️'; // Company icon
+        const toText = LanguageManager.t('to') || 'To';
         
         return `
             <div class="message-item">
@@ -232,7 +235,7 @@ function displaySentMessages() {
                     <div class="message-sender">
                         <div class="sender-avatar">${receiverIcon}</div>
                         <div class="sender-info">
-                            <h3>To: ${escapeHtml(message.receiver?.name || 'Company')}</h3>
+                            <h3>${toText}: ${escapeHtml(message.receiver?.name || (LanguageManager.t('company') || 'Company'))}</h3>
                             <p>${escapeHtml(message.receiver?.type || 'company')}</p>
                         </div>
                     </div>
@@ -257,18 +260,18 @@ async function handleSendMessage(e) {
     
     if (!receiverId) {
         if (typeof AlertSystem !== 'undefined') {
-            AlertSystem.error('Please select a company to send the message to.');
+            AlertSystem.error(LanguageManager.t('pleaseSelectCompany') || 'Please select a company to send the message to.');
         } else {
-            alert('Please select a company to send the message to.');
+            alert(LanguageManager.t('pleaseSelectCompany') || 'Please select a company to send the message to.');
         }
         return;
     }
     
     if (!message.trim()) {
         if (typeof AlertSystem !== 'undefined') {
-            AlertSystem.error('Please enter a message.');
+            AlertSystem.error(LanguageManager.t('pleaseEnterMessage') || 'Please enter a message.');
         } else {
-            alert('Please enter a message.');
+            alert(LanguageManager.t('pleaseEnterMessage') || 'Please enter a message.');
         }
         return;
     }
@@ -299,9 +302,9 @@ async function handleSendMessage(e) {
         const data = await response.json();
         
         if (typeof AlertSystem !== 'undefined') {
-            AlertSystem.success('Message sent successfully!');
+            AlertSystem.success(LanguageManager.t('messageSentSuccessfully') || 'Message sent successfully!');
         } else {
-            alert('Message sent successfully!');
+            alert(LanguageManager.t('messageSentSuccessfully') || 'Message sent successfully!');
         }
         
         // Clear form
@@ -314,9 +317,9 @@ async function handleSendMessage(e) {
         console.error('Error sending message:', error);
         
         if (typeof AlertSystem !== 'undefined') {
-            AlertSystem.error('Failed to send message: ' + error.message);
+            AlertSystem.error((LanguageManager.t('failedToSendMessage') || 'Failed to send message') + ': ' + error.message);
         } else {
-            alert('Failed to send message: ' + error.message);
+            alert((LanguageManager.t('failedToSendMessage') || 'Failed to send message') + ': ' + error.message);
         }
     }
 }
