@@ -3,7 +3,10 @@
  * Handles company profile editing with confirm/cancel functionality
  */
 
+console.log('Company edit JS loaded on:', window.location.pathname);
+
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Company edit: DOM loaded');
     loadEditData();
     setupEditHandlers();
 });
@@ -63,6 +66,9 @@ function setupEditHandlers() {
 
 async function handleConfirm(e) {
     e.preventDefault();
+    e.stopPropagation();
+    
+    console.log('Company edit: handleConfirm called');
     
     const formData = new FormData(e.target);
     const newData = {
@@ -113,9 +119,15 @@ async function handleConfirm(e) {
             const updatedUser = { ...currentUser, ...data.user };
             localStorage.setItem('currentUser', JSON.stringify(updatedUser));
             
-            // Show success and redirect
+            // Set flag to indicate we just updated profile
+            sessionStorage.setItem('justUpdatedProfile', 'true');
+            
+            // Show success and redirect to home page profile tab
             await ConfirmationModal.success('Company profile updated successfully!', 'Success');
-            window.location.href = 'company-profile.html';
+            
+            console.log('Company edit: Redirecting to home...');
+            // Use replace to prevent back navigation issues
+            window.location.replace('company-home.html#profile');
             
         } else {
             if (response.status === 409) {
@@ -139,10 +151,16 @@ async function handleConfirm(e) {
 }
 
 async function handleCancel() {
-    // Save current data as-is and redirect
+    console.log('Company edit: handleCancel called');
+    
+    // Save current data as-is and redirect to home page profile tab
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
     
-    // Redirect back to profile
-    window.location.href = 'company-profile.html';
+    // Set flag to indicate we just cancelled profile edit
+    sessionStorage.setItem('justUpdatedProfile', 'true');
+    
+    console.log('Company edit: Redirecting to home (cancel)...');
+    // Use replace to prevent back navigation issues
+    window.location.replace('company-home.html#profile');
 }

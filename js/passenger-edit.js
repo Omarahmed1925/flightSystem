@@ -3,7 +3,10 @@
  * Handles profile editing with confirm/cancel functionality
  */
 
+console.log('Passenger edit JS loaded on:', window.location.pathname);
+
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Passenger edit: DOM loaded');
     loadEditData();
     setupEditHandlers();
 });
@@ -59,6 +62,9 @@ function setupEditHandlers() {
 
 async function handleConfirm(e) {
     e.preventDefault();
+    e.stopPropagation();
+    
+    console.log('Passenger edit: handleConfirm called');
     
     const formData = new FormData(e.target);
     const newData = {
@@ -98,9 +104,15 @@ async function handleConfirm(e) {
             const updatedUser = { ...currentUser, ...data.user };
             localStorage.setItem('currentUser', JSON.stringify(updatedUser));
             
-            // Show success and redirect
+            // Set flag to indicate we just updated profile
+            sessionStorage.setItem('justUpdatedProfile', 'true');
+            
+            // Show success and redirect to home page profile tab
             await ConfirmationModal.success('Profile updated successfully!', 'Success');
-            window.location.href = 'passenger-profile.html';
+            
+            console.log('Passenger edit: Redirecting to home...');
+            // Use replace to prevent back navigation issues
+            window.location.replace('passenger-home.html#profile');
             
         } else {
             await ConfirmationModal.warning(data.message || 'Failed to update profile.', 'Update Failed');
@@ -120,10 +132,16 @@ async function handleConfirm(e) {
 }
 
 async function handleCancel() {
-    // Save current data as-is and redirect
+    console.log('Passenger edit: handleCancel called');
+    
+    // Save current data as-is and redirect to home page profile tab
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
     
-    // Redirect back to profile
-    window.location.href = 'passenger-profile.html';
+    // Set flag to indicate we just cancelled profile edit
+    sessionStorage.setItem('justUpdatedProfile', 'true');
+    
+    console.log('Passenger edit: Redirecting to home (cancel)...');
+    // Use replace to prevent back navigation issues
+    window.location.replace('passenger-home.html#profile');
 }

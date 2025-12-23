@@ -31,6 +31,9 @@ document.addEventListener('DOMContentLoaded', function() {
             loadCompanyData();
             loadMessageCount();
             
+            // Handle hash navigation (e.g., #profile)
+            handleHashNavigation();
+            
             // Refresh flights when page becomes visible (e.g., returning from add-flight)
             document.addEventListener('visibilitychange', function() {
                 if (!document.hidden) {
@@ -258,5 +261,25 @@ setInterval(() => {
 window.viewFlightDetails = viewFlightDetails;
 window.handleLogout = handleLogout;
 window.loadMessageCount = loadMessageCount;
+
+// Handle hash navigation for direct tab access
+function handleHashNavigation() {
+    const hash = window.location.hash.substring(1); // Remove the #
+    console.log('Company home: handleHashNavigation called with hash:', hash);
+    
+    if (hash && hash === 'profile') {
+        console.log('Company home: Processing #profile hash');
+        
+        // Clear the hash from URL immediately to prevent loops
+        history.replaceState(null, null, window.location.pathname);
+        console.log('Company home: Hash cleared from URL');
+        
+        // For company home, navigate to the separate profile page
+        setTimeout(() => {
+            console.log('Company home: Navigating to profile page');
+            window.location.href = 'company-profile.html';
+        }, 100);
+    }
+}
 
 

@@ -4,6 +4,9 @@
     document.documentElement.setAttribute('data-theme', savedTheme);
 })();
 
+// Flag to prevent immediate edit button triggering after page load
+let pageJustLoaded = true;
+
 // Load passenger data - check auth first
 document.addEventListener('DOMContentLoaded', function() {
     // Wait a bit to ensure localStorage is available
@@ -39,6 +42,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 updateLanguageButton();
                 // Check for unread messages
                 checkUnreadMessages();
+                
+                // Handle hash navigation (e.g., #profile)
+                handleHashNavigation();
+                
+                // Clear the page just loaded flag after a reasonable delay
+                setTimeout(() => {
+                    pageJustLoaded = false;
+                }, 1000);
             }, 200);
             
             document.addEventListener('visibilitychange', function() {
@@ -117,6 +128,42 @@ function loadProfileDataInTab() {
         } else {
             profileMemberSinceDisplay.textContent = 'Not available';
         }
+    }
+}
+
+// Setup profile edit button handler
+function setupProfileEditButton() {
+    console.log('Passenger home: setupProfileEditButton called');
+    
+    const editButton = document.getElementById('profileEditButton');
+    if (editButton) {
+        console.log('Passenger home: Edit button found, setting up handler');
+        
+        // Remove any existing event listeners by cloning the button
+        const newEditButton = editButton.cloneNode(true);
+        editButton.parentNode.replaceChild(newEditButton, editButton);
+        
+        // Add a single, clean event listener with safeguards
+        newEditButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Passenger home: Edit button clicked, pageJustLoaded:', pageJustLoaded);
+            
+            // Prevent immediate triggering after page load
+            if (pageJustLoaded) {
+                console.log('Edit button click ignored - page just loaded');
+                return;
+            }
+            
+            // Small delay to ensure this isn't triggered immediately
+            setTimeout(() => {
+                console.log('Passenger home: Navigating to edit page');
+                window.location.href = 'passenger-edit.html';
+            }, 50);
+        });
+    } else {
+        console.log('Passenger home: Edit button not found');
     }
 }
 
@@ -692,6 +739,10 @@ function switchTab(tabName) {
         loadPassengerFlights();
     } else if (tabName === 'profile') {
         loadProfileDataInTab();
+        // Add a longer delay before setting up the edit button to prevent immediate triggering
+        setTimeout(() => {
+            setupProfileEditButton();
+        }, 300);
     }
     
     // Scroll to top
@@ -763,5 +814,33 @@ window.handleSearch = handleSearch;
 window.clearFilters = clearFilters;
 window.openMessages = openMessages;
 window.checkUnreadMessages = checkUnreadMessages;
+
+// Handle hash navigation for direct tab access
+function handleHashNavigation() {
+    const hash = window.location.hash.substring(1); // Remove the #
+    console.log('Passenger home: handleHashNavigation called with hash:', hash);
+    
+    if (hash && hash === 'profile') {
+        console.log('Passenger home: Processing #profile hash');
+        
+        // Check if we just updated profile to prevent auto-redirect loops
+        const justUpdated = sessionStorage.getItem('justUpdatedProfile');
+        if (justUpdated) {
+            console.log('Passenger home: Just updated profile, clearing flag');
+            sessionStorage.removeItem('justUpdatedProfile');
+        }
+        
+        // Clear the hash from URL immediately to prevent loops
+        history.replaceState(null, null, window.location.pathname);
+        console.log('Passenger home: Hash cleared from URL');
+        
+        // Add a delay to ensure DOM is ready and prevent immediate edit button triggering
+        setTimeout(() => {
+            console.log('Passenger home: Switching to profile tab');
+            // Switch to profile tab
+            switchTab('profile');
+        }, 150);
+    }
+}
 
 
