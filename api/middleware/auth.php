@@ -32,7 +32,10 @@ function verifyAuth($db) {
         $stmt->execute();
         
         if ($stmt->rowCount() > 0) {
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+            // Ensure user_id is an integer
+            $user['id'] = intval($user['id']);
+            return $user;
         }
         
         return null;

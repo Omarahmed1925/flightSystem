@@ -9,6 +9,34 @@
     <link rel="stylesheet" href="../css/rtl.css">
     <link rel="stylesheet" href="../css/tabs.css">
     <link rel="stylesheet" href="../css/alerts.css">
+    <style>
+        .messages-btn {
+            position: relative;
+        }
+        
+        .unread-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
 </head>
 <body>
     <!-- Sky Background -->
@@ -23,14 +51,20 @@
         <nav class="dashboard-nav">
             <div class="logo">✈️ SkyWing</div>
             <div class="nav-center">
-                <button class="nav-link" onclick="switchTab('dashboard')">📊 Dashboard</button>
-                <button class="nav-link" onclick="switchTab('search')">🔍 Search</button>
-                <button class="nav-link" onclick="switchTab('home')">🏠 Home</button>
-                <button class="nav-link" onclick="switchTab('profile')">👤 Profile</button>
+                <button class="nav-link" onclick="switchTab('dashboard')" data-translate="dashboard">📊 Dashboard</button>
+                <button class="nav-link" onclick="switchTab('search')" data-translate="search">🔍 Search</button>
+                <button class="nav-link" onclick="switchTab('home')" data-translate="home">🏠 Home</button>
+                <button class="nav-link" onclick="switchTab('profile')" data-translate="profile">👤 Profile</button>
+                <button class="nav-link messages-btn" onclick="openMessages()" data-translate="messages">
+                    💬 Messages
+                    <span id="unreadBadge" class="unread-badge" style="display: none;">0</span>
+                </button>
             </div>
             <div class="nav-right">
                 <span class="user-name" id="passengerName">Passenger</span>
-                <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                <button class="language-toggle" id="languageToggle" onclick="LanguageManager.toggleLanguage(); updateLanguageButton();">العربية</button>
+                <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+                <button class="btn-logout" onclick="handleLogout()" data-translate="logout">Logout</button>
             </div>
         </nav>
     </header>
@@ -56,21 +90,21 @@
                 <!-- Dashboard Tab -->
                 <div id="dashboard-tab" class="tab-content active">
                     <div class="section">
-                        <h2>📅 Past Travels</h2>
+                        <h2 data-translate="pastTravels">📅 Past Travels</h2>
                         <div id="pastFlightsList" class="flights-list">
-                            <p class="empty-state">No past travels yet.</p>
+                            <p class="empty-state" data-translate="noPastTravels">No past travels yet.</p>
                         </div>
                     </div>
                     <div class="section">
-                        <h2>✈️ Current Flights</h2>
+                        <h2 data-translate="currentFlights">✈️ Current Flights</h2>
                         <div id="currentFlightsList" class="flights-list">
-                            <p class="empty-state">No current flights.</p>
+                            <p class="empty-state" data-translate="noCurrentFlights">No current flights.</p>
                         </div>
                     </div>
                     <div class="section">
-                        <h2>📆 Upcoming Flights</h2>
+                        <h2 data-translate="upcomingFlights">📆 Upcoming Flights</h2>
                         <div id="upcomingFlightsList" class="flights-list">
-                            <p class="empty-state">No upcoming flights.</p>
+                            <p class="empty-state" data-translate="noUpcomingFlights">No upcoming flights.</p>
                         </div>
                     </div>
                 </div>
@@ -84,46 +118,46 @@
                                 <div class="search-row">
                                     <div class="form-group">
                                         <label for="from" data-translate="from">From</label>
-                                        <input type="text" id="from" name="from" placeholder="Departure city" required>
+                                        <input type="text" id="from" name="from" data-translate-placeholder="departureCity" placeholder="Departure city" required>
                                     </div>
                                     <div class="form-group">
                                         <label for="to" data-translate="to">To</label>
-                                        <input type="text" id="to" name="to" placeholder="Destination city" required>
+                                        <input type="text" id="to" name="to" data-translate-placeholder="destinationCity" placeholder="Destination city" required>
                                     </div>
                                 </div>
                                 <div class="search-row">
                                     <div class="form-group">
-                                        <label for="departureDate">Departure Date</label>
+                                        <label for="departureDate" data-translate="departureDate">Departure Date</label>
                                         <input type="date" id="departureDate" name="departureDate">
                                     </div>
                                     <div class="form-group">
-                                        <label for="maxPrice">Max Price ($)</label>
-                                        <input type="number" id="maxPrice" name="maxPrice" placeholder="Any price" min="0">
+                                        <label for="maxPrice" data-translate="maxPrice">Max Price ($)</label>
+                                        <input type="number" id="maxPrice" name="maxPrice" data-translate-placeholder="anyPrice" placeholder="Any price" min="0">
                                     </div>
                                     <div class="form-group">
-                                        <label for="minSeats">Min. Seats Available</label>
-                                        <input type="number" id="minSeats" name="minSeats" placeholder="Any" min="1" value="1">
+                                        <label for="minSeats" data-translate="minSeats">Min. Seats Available</label>
+                                        <input type="number" id="minSeats" name="minSeats" data-translate-placeholder="anySeats" placeholder="Any" min="1" value="1">
                                     </div>
                                 </div>
                                 <div class="search-row">
                                     <div class="form-group">
-                                        <label for="companyName">Company Name</label>
-                                        <input type="text" id="companyName" name="companyName" placeholder="Any company">
+                                        <label for="companyName" data-translate="companyName">Company Name</label>
+                                        <input type="text" id="companyName" name="companyName" data-translate-placeholder="anyCompany" placeholder="Any company">
                                     </div>
                                     <div class="form-group">
-                                        <label for="sortBy">Sort By</label>
+                                        <label for="sortBy" data-translate="sortBy">Sort By</label>
                                         <select id="sortBy" name="sortBy">
-                                            <option value="relevance">Relevance</option>
-                                            <option value="price-low">Price: Low to High</option>
-                                            <option value="price-high">Price: High to Low</option>
-                                            <option value="seats">Most Seats Available</option>
-                                            <option value="company">Company Name</option>
+                                            <option value="relevance" data-translate="relevance">Relevance</option>
+                                            <option value="price-low" data-translate="priceLowToHigh">Price: Low to High</option>
+                                            <option value="price-high" data-translate="priceHighToLow">Price: High to Low</option>
+                                            <option value="seats" data-translate="mostSeatsAvailable">Most Seats Available</option>
+                                            <option value="company" data-translate="companyName">Company Name</option>
                                         </select>
                                     </div>
                                     <button type="submit" class="btn btn-primary" data-translate="search">🔍 Search</button>
                                 </div>
                                 <div class="search-actions">
-                                    <button type="button" class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                                    <button type="button" class="btn btn-secondary" onclick="clearFilters()" data-translate="clearFilters">Clear Filters</button>
                                 </div>
                             </form>
                         </div>
@@ -134,9 +168,9 @@
                 <!-- Home Tab - All Flights -->
                 <div id="home-tab" class="tab-content">
                     <div class="section">
-                        <h2>🌍 All Available Flights</h2>
+                        <h2 data-translate="allAvailableFlights">🌍 All Available Flights</h2>
                         <div id="allFlightsList" class="flights-list">
-                            <p class="empty-state">Loading flights...</p>
+                            <p class="empty-state" data-translate="loading">Loading flights...</p>
                         </div>
                     </div>
                 </div>
@@ -144,48 +178,56 @@
                 <!-- Profile Tab -->
                 <div id="profile-tab" class="tab-content">
                     <div class="section">
-                        <h2>👤 My Profile</h2>
+                        <h2 data-translate="myProfile">👤 My Profile</h2>
                         
-                        <!-- Settings Section -->
-                        <div style="background: rgba(10, 25, 41, 0.5); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; border: 1px solid rgba(100, 255, 218, 0.1);">
-                            <h3 style="color: var(--accent-primary); margin-bottom: 1rem;">⚙️ Settings</h3>
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                                <button class="language-toggle" id="languageToggle" onclick="LanguageManager.toggleLanguage(); updateLanguageButton();">العربية</button>
-                                <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+                        <!-- Profile Display -->
+                        <div class="profile-view" style="max-width: 600px; margin: 0 auto;">
+                            <div class="form-group">
+                                <label data-translate="fullName">Full Name</label>
+                                <div class="profile-value" id="profileNameDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="email">Email</label>
+                                <div class="profile-value" id="profileEmailDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="phoneNumber">Phone Number</label>
+                                <div class="profile-value" id="profileTelDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="accountBalance">Account Balance</label>
+                                <div class="profile-value" id="profileAccountDisplay">-</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="profilePhoto">Profile Photo</label>
+                                <div class="profile-value" id="profilePhotoDisplay" data-translate="noPhotoUploaded">No photo uploaded</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="passportDocument">Passport/ID Document</label>
+                                <div class="profile-value" id="profilePassportDisplay" data-translate="noDocumentUploaded">No document uploaded</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label data-translate="memberSince">Member Since</label>
+                                <div class="profile-value" id="profileMemberSinceDisplay">-</div>
+                            </div>
+
+                            <div style="text-align: center; margin-top: 2rem;">
+                                <button type="button" id="profileEditButton" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;" data-translate="editProfile">
+                                    <span>✏️</span> Edit Profile
+                                </button>
                             </div>
                         </div>
-                        
-                        <!-- Profile Form -->
-                        <form id="profileForm" class="auth-form" style="max-width: 600px; margin: 0 auto;">
-                            <div class="form-group">
-                                <label for="profileName" data-translate="fullName">Full Name</label>
-                                <input type="text" id="profileName" name="name" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="profileEmail" data-translate="email">Email</label>
-                                <input type="email" id="profileEmail" name="email" required readonly style="background: rgba(10, 25, 41, 0.3);">
-                            </div>
-                            <div class="form-group">
-                                <label for="profileTel" data-translate="phoneNumber">Phone Number</label>
-                                <input type="tel" id="profileTel" name="tel" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="profilePhoto">Profile Photo</label>
-                                <input type="file" id="profilePhoto" name="photo" accept="image/*">
-                            </div>
-                            <div class="form-group">
-                                <label for="profilePassport">Passport Image</label>
-                                <input type="file" id="profilePassport" name="passport" accept="image/*">
-                            </div>
-                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
-                                <button type="submit" class="btn btn-primary btn-full" data-translate="saveChanges">Save Changes</button>
-                                <button type="button" class="btn btn-secondary" onclick="resetProfileForm()">Reset</button>
-                            </div>
-                        </form>
                         
                         <!-- Logout Section -->
                         <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(100, 255, 218, 0.2); text-align: center;">
                             <button class="btn-logout" onclick="handleLogout()" data-translate="logout" style="padding: 1rem 2.5rem; font-size: 1rem;">Logout</button>
+                        </div>
                         </div>
                     </div>
                 </div>

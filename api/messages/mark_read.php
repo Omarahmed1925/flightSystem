@@ -20,10 +20,16 @@ $database = new Database();
 $db = $database->getConnection();
 
 // Verify authentication
-$user = requireAuth($db);
+$user = verifyAuth($db);
+if (!$user) {
+    http_response_code(401);
+    echo json_encode(array("message" => "Unauthorized"));
+    exit();
+}
 
 $data = json_decode(file_get_contents("php://input"));
 
+// Validate required fields
 if (empty($data->message_id)) {
     http_response_code(400);
     echo json_encode(array("message" => "Message ID is required"));
@@ -31,27 +37,23 @@ if (empty($data->message_id)) {
 }
 
 try {
-    // Verify message belongs to user
-    $check_query = "SELECT id FROM messages WHERE id = :message_id AND receiver_id = :receiver_id";
-    $check_stmt = $db->prepare($check_query);
-    $check_stmt->bindParam(":message_id", $data->message_id);
-    $check_stmt->bindParam(":receiver_id", $user['id']);
-    $check_stmt->execute();
+    // Update message as read (only if user is the receiver)
+    $query = "UPDATE messages SET is_read = TRUE 
+              WHERE id = :message_id AND receiver_id = :user_id";
     
-    if ($check_stmt->rowCount() === 0) {
+    $stmt = $db->prepare($query);
+    $stmt->bindParam(":message_id", $data->message_id);
+    $stmt->bindParam(":user_id", $user['id']);
+    
+    $stmt->execute();
+    
+    if ($stmt->rowCount() > 0) {
+        http_response_code(200);
+        echo json_encode(array("message" => "Message marked as read"));
+    } else {
         http_response_code(404);
-        echo json_encode(array("message" => "Message not found or you don't have permission"));
-        exit();
+        echo json_encode(array("message" => "Message not found or not authorized"));
     }
-    
-    // Mark as read
-    $update_query = "UPDATE messages SET is_read = 1 WHERE id = :message_id";
-    $update_stmt = $db->prepare($update_query);
-    $update_stmt->bindParam(":message_id", $data->message_id);
-    $update_stmt->execute();
-    
-    http_response_code(200);
-    echo json_encode(array("message" => "Message marked as read"));
     
 } catch(PDOException $e) {
     http_response_code(500);

@@ -4,15 +4,15 @@
 
 /* CSS Variables for Dark Mode Support */
 :root {
-  --bg-primary: #0a1929;
-  --bg-secondary: #112240;
-  --text-primary: #e6f1ff;
-  --text-secondary: #a8b2d1;
-  --accent-primary: #64ffda;
-  --accent-secondary: #4a90e2;
-  --sky-gradient-start: #0a1929;
-  --sky-gradient-mid: #1a3a5a;
-  --sky-gradient-end: #2d5a87;
+  --bg-primary: #1a2332;
+  --bg-secondary: #243447;
+  --text-primary: #e8f4f8;
+  --text-secondary: #b8d4e3;
+  --accent-primary: #42a5f5;
+  --accent-secondary: #2196f3;
+  --sky-gradient-start: #1a2332;
+  --sky-gradient-mid: #2d4a5f;
+  --sky-gradient-end: #3d5a7a;
   --cloud-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -46,33 +46,137 @@ body {
   color: var(--text-primary);
   overflow-x: hidden;
   min-height: 100vh;
-  cursor: url('../assets/images/cursor.svg') 16 16, auto;
-}
-
-/* Custom Cursor */
-.custom-cursor {
-  position: fixed;
-  width: 32px;
-  height: 32px;
-  pointer-events: none;
-  z-index: 10000;
-  transform: translate(-50%, -50%);
-  transition: transform 0.1s ease-out;
-}
-
-.custom-cursor img {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-}
-
-.custom-cursor.hover {
-  transform: translate(-50%, -50%) scale(1.3) rotate(10deg);
+  cursor: auto;
 }
 
 /* Cursor for interactive elements */
 a, button, input, select, textarea, .btn {
-  cursor: url('../assets/images/cursor.svg') 16 16, pointer;
+  cursor: pointer;
+}
+
+/* Enhanced textarea cursor */
+textarea {
+  cursor: text;
+  caret-color: var(--accent-primary);
+}
+
+textarea:focus {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text;
+}
+
+/* Form Validation Styles */
+.form-group input.error,
+.form-group textarea.error,
+.form-group select.error {
+  border-color: #ff4444 !important;
+  box-shadow: 0 0 10px rgba(255, 68, 68, 0.3) !important;
+  background-color: rgba(255, 68, 68, 0.05) !important;
+}
+
+.field-error {
+  color: #ff4444;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: slideInError 0.3s ease-out;
+}
+
+.field-error::before {
+  content: "⚠️";
+  font-size: 0.9rem;
+}
+
+.required-indicator {
+  color: #ff4444;
+  font-weight: bold;
+}
+
+/* Shake animation for validation errors */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes slideInError {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Success state for validated fields */
+.form-group input:valid:not(:placeholder-shown):not(.error),
+.form-group textarea:valid:not(:placeholder-shown):not(.error),
+.form-group select:valid:not(.error) {
+  border-color: #4caf50;
+  box-shadow: 0 0 5px rgba(76, 175, 80, 0.2);
+}
+
+/* Better cursor styles */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+textarea {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text;
+  caret-color: var(--accent-primary);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+textarea:focus {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text;
+}
+
+select {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer;
+}
+
+button, .btn {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer;
+}
+
+/* Custom cursor for interactive elements */
+a, button, input[type="submit"], input[type="button"], .btn, .clickable {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer;
+}
+
+/* Text cursor for text inputs */
+input[type="text"], input[type="email"], input[type="password"], 
+input[type="tel"], input[type="number"], textarea {
+  cursor: url('../assets/images/cursor-text.svg') 8 12, text !important;
+}
+
+/* Pointer cursor for selects and buttons */
+select, button, input[type="submit"], input[type="button"] {
+  cursor: url('../assets/images/cursor-pointer.svg') 12 12, pointer !important;
+}
+
+/* Validation feedback animations */
+.form-group input:focus:valid:not(.error),
+.form-group textarea:focus:valid:not(.error) {
+  animation: validPulse 0.5s ease-in-out;
+}
+
+@keyframes validPulse {
+  0% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.2); }
+  50% { box-shadow: 0 0 15px rgba(76, 175, 80, 0.4); }
+  100% { box-shadow: 0 0 5px rgba(76, 175, 80, 0.2); }
 }
 
 /* Loading Screen */
@@ -106,7 +210,7 @@ a, button, input, select, textarea, .btn {
 .loading-plane svg {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 20px rgba(100, 255, 218, 0.5));
+  filter: drop-shadow(0 0 20px rgba(66, 165, 245, 0.5));
 }
 
 @keyframes flyToward {
@@ -409,7 +513,7 @@ header {
   padding: 2rem 0;
   background: rgba(10, 25, 41, 0.3);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+  border-bottom: 1px solid rgba(66, 165, 245, 0.1);
 }
 
 [data-theme="light"] header {
@@ -430,7 +534,7 @@ nav {
   font-size: 2rem;
   font-weight: bold;
   color: var(--accent-primary);
-  text-shadow: 0 0 20px rgba(100, 255, 218, 0.5);
+  text-shadow: 0 0 20px rgba(66, 165, 245, 0.5);
   letter-spacing: 2px;
 }
 
@@ -473,7 +577,7 @@ nav {
 }
 
 .language-toggle {
-  background: rgba(100, 255, 218, 0.1);
+  background: rgba(66, 165, 245, 0.1);
   border: 1px solid var(--accent-primary);
   color: var(--accent-primary);
   padding: 0.5rem 1rem;
@@ -497,7 +601,7 @@ nav {
 }
 
 .theme-toggle {
-  background: rgba(100, 255, 218, 0.1);
+  background: rgba(66, 165, 245, 0.1);
   border: 1px solid var(--accent-primary);
   color: var(--accent-primary);
   padding: 0.5rem 1rem;
@@ -554,16 +658,16 @@ nav {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  text-shadow: 0 0 30px rgba(100, 255, 218, 0.3);
+  text-shadow: 0 0 30px rgba(66, 165, 245, 0.3);
   animation: glow 3s ease-in-out infinite;
 }
 
 @keyframes glow {
   0%, 100% {
-    filter: drop-shadow(0 0 10px rgba(100, 255, 218, 0.5));
+    filter: drop-shadow(0 0 10px rgba(66, 165, 245, 0.5));
   }
   50% {
-    filter: drop-shadow(0 0 20px rgba(100, 255, 218, 0.8));
+    filter: drop-shadow(0 0 20px rgba(66, 165, 245, 0.8));
   }
 }
 
@@ -598,7 +702,7 @@ nav {
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
   color: var(--bg-primary);
-  box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);
+  box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3);
 }
 
 [data-theme="light"] .btn-primary {
@@ -608,7 +712,7 @@ nav {
 
 .btn-primary:hover {
   transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(100, 255, 218, 0.5);
+  box-shadow: 0 6px 20px rgba(66, 165, 245, 0.5);
 }
 
 [data-theme="light"] .btn-primary:hover {
@@ -661,7 +765,7 @@ nav {
 .feature-card:hover {
   transform: translateY(-10px);
   border-color: var(--accent-primary);
-  box-shadow: 0 10px 30px rgba(100, 255, 218, 0.2);
+  box-shadow: 0 10px 30px rgba(66, 165, 245, 0.2);
 }
 
 .feature-card h3 {
@@ -682,7 +786,7 @@ footer {
   text-align: center;
   background: rgba(10, 25, 41, 0.5);
   backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(100, 255, 218, 0.1);
+  border-top: 1px solid rgba(66, 165, 245, 0.1);
   z-index: 10;
   margin-top: 5rem;
 }
@@ -774,3 +878,201 @@ footer p {
   background: var(--accent-secondary);
 }
 
+/* Profile Form Enhancements */
+.btn.has-changes {
+    background: linear-gradient(135deg, #4caf50, #45a049) !important;
+    border-color: #4caf50 !important;
+    animation: pulse 2s infinite;
+    transform: scale(1.02);
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+}
+
+.form-group input.changed,
+.form-group textarea.changed {
+    border-color: #4caf50 !important;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.3) !important;
+    background: rgba(76, 175, 80, 0.05) !important;
+}
+
+/* ALL BUTTONS get the beautiful gradient like login button */
+.btn, button, input[type="submit"], input[type="button"] {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
+    color: var(--bg-primary) !important;
+    box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3) !important;
+    border: none !important;
+}
+
+[data-theme="light"] .btn, 
+[data-theme="light"] button, 
+[data-theme="light"] input[type="submit"], 
+[data-theme="light"] input[type="button"] {
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3) !important;
+}
+
+.btn:hover, button:hover, input[type="submit"]:hover, input[type="button"]:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 6px 20px rgba(66, 165, 245, 0.5) !important;
+}
+
+[data-theme="light"] .btn:hover, 
+[data-theme="light"] button:hover, 
+[data-theme="light"] input[type="submit"]:hover, 
+[data-theme="light"] input[type="button"]:hover {
+    box-shadow: 0 6px 20px rgba(33, 150, 243, 0.5) !important;
+}
+
+/* Special states for profile save button */
+.btn[type="submit"]:not(.has-changes) {
+    background: rgba(100, 100, 100, 0.3) !important;
+    border-color: rgba(100, 100, 100, 0.3) !important;
+    color: var(--text-secondary) !important;
+    opacity: 0.6 !important;
+}
+
+.btn[type="submit"].has-changes {
+    background: linear-gradient(135deg, #4caf50, #45a049) !important;
+    border-color: #4caf50 !important;
+    animation: pulse 2s infinite;
+    opacity: 1 !important;
+}
+
+.btn[type="submit"].has-changes:hover {
+    transform: scale(1.05) !important;
+    box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4) !important;
+}
+
+/* Disabled state */
+.btn[disabled], button[disabled] {
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    background: rgba(100, 100, 100, 0.3) !important;
+    color: var(--text-secondary) !important;
+}
+
+/* Header-style buttons for profile pages */
+.header-btn {
+    background: transparent !important;
+    border: none !important;
+    color: var(--accent-primary) !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    border-radius: 5px !important;
+}
+
+.header-btn::after {
+    content: '' !important;
+    position: absolute !important;
+    bottom: -2px !important;
+    left: 0 !important;
+    width: 0 !important;
+    height: 2px !important;
+    background: var(--accent-primary) !important;
+    transition: width 0.3s ease !important;
+}
+
+.header-btn:hover {
+    color: var(--accent-primary) !important;
+    transform: translateY(-2px) !important;
+    background: rgba(66, 165, 245, 0.1) !important;
+}
+
+.header-btn:hover::after {
+    width: 100% !important;
+}
+
+.header-btn.secondary {
+    color: var(--text-secondary) !important;
+}
+
+.header-btn.secondary::after {
+    background: var(--text-secondary) !important;
+}
+
+.header-btn.secondary:hover {
+    color: var(--text-secondary) !important;
+    background: rgba(168, 178, 209, 0.1) !important;
+}
+
+/* Readonly field styling */
+input[readonly]:not([type="email"]), textarea[readonly] {
+    background: rgba(10, 25, 41, 0.2) !important;
+    border-color: rgba(66, 165, 245, 0.2) !important;
+    cursor: default !important;
+    color: var(--text-secondary) !important;
+}
+
+[data-theme="light"] input[readonly]:not([type="email"]), 
+[data-theme="light"] textarea[readonly] {
+    background: rgba(255, 255, 255, 0.3) !important;
+    border-color: rgba(33, 150, 243, 0.2) !important;
+}
+
+/* Edit mode styling */
+.edit-mode input:not([readonly]):not([type="email"]), 
+.edit-mode textarea:not([readonly]) {
+    background: rgba(17, 34, 64, 0.8) !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="light"] .edit-mode input:not([readonly]):not([type="email"]), 
+[data-theme="light"] .edit-mode textarea:not([readonly]) {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-color: var(--accent-primary) !important;
+}
+
+/* Profile view styling */
+.profile-view {
+    padding: 1rem 0;
+}
+
+.profile-view .form-group {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(66, 165, 245, 0.1);
+}
+
+.profile-view .form-group:last-child {
+    border-bottom: none;
+}
+
+.profile-view label {
+    display: block;
+    font-weight: 600;
+    color: var(--accent-primary);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.profile-value {
+    color: var(--text-primary);
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    background: rgba(17, 34, 64, 0.3);
+    border: 1px solid rgba(66, 165, 245, 0.2);
+    border-radius: 8px;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+}
+
+[data-theme="light"] .profile-value {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(33, 150, 243, 0.2);
+}

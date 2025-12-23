@@ -145,4 +145,100 @@
     border-color: var(--accent-primary);
 }
 
+/* Message Form Styling */
+.auth-form .form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    background: rgba(10, 25, 41, 0.6);
+    border: 2px solid rgba(100, 255, 218, 0.3);
+    border-radius: 10px;
+    color: var(--text-primary);
+    padding: 1rem;
+    transition: all 0.3s ease;
+    cursor: text;
+}
+
+[data-theme="light"] .auth-form .form-group textarea {
+    background: rgba(255, 255, 255, 0.8);
+    border: 2px solid rgba(33, 150, 243, 0.3);
+}
+
+.auth-form .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 20px rgba(100, 255, 218, 0.2);
+    background: rgba(10, 25, 41, 0.8);
+}
+
+[data-theme="light"] .auth-form .form-group textarea:focus {
+    box-shadow: 0 0 20px rgba(33, 150, 243, 0.2);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.auth-form .form-group textarea::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+    opacity: 1;
+}
+
+[data-theme="light"] .auth-form .form-group textarea::placeholder {
+    color: rgba(0, 0, 0, 0.5);
+}
+
+/* Enhanced cursor styling for textarea */
+.auth-form .form-group textarea {
+    caret-color: var(--accent-primary);
+}
+
+/* Message input enhancement */
+.auth-form .form-group textarea:hover {
+    border-color: rgba(100, 255, 218, 0.5);
+    background: rgba(10, 25, 41, 0.7);
+}
+
+[data-theme="light"] .auth-form .form-group textarea:hover {
+    border-color: rgba(33, 150, 243, 0.5);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+/* Scrollbar styling for textarea */
+.auth-form .form-group textarea::-webkit-scrollbar {
+    width: 8px;
+}
+
+.auth-form .form-group textarea::-webkit-scrollbar-track {
+    background: rgba(10, 25, 41, 0.3);
+    border-radius: 4px;
+}
+
+.auth-form .form-group textarea::-webkit-scrollbar-thumb {
+    background: rgba(100, 255, 218, 0.3);
+    border-radius: 4px;
+}
+
+.auth-form .form-group textarea::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 255, 218, 0.5);
+}
+
+[data-theme="light"] .auth-form .form-group textarea::-webkit-scrollbar-track {
+    background: rgba(33, 150, 243, 0.1);
+}
+
+[data-theme="light"] .auth-form .form-group textarea::-webkit-scrollbar-thumb {
+    background: rgba(33, 150, 243, 0.3);
+}
+
+[data-theme="light"] .auth-form .form-group textarea::-webkit-scrollbar-thumb:hover {
+    background: rgba(33, 150, 243, 0.5);
+}
+
+
+
+
+
+
+
 

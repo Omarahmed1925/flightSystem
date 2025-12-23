@@ -3,10 +3,15 @@
  * Handles loading screen, custom cursor, and interactive features
  */
 
+// Apply theme immediately to prevent flash
+(function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+})();
+
 // Wait for DOM to be fully loaded
 document.addEventListener('DOMContentLoaded', function() {
     initLoadingScreen();
-    initCustomCursor();
     initThemeToggle();
     initSmoothScroll();
 });
@@ -32,81 +37,30 @@ function initLoadingScreen() {
 }
 
 /**
- * Initialize Custom Cursor
- * Creates a paper plane cursor that follows mouse movement
- */
-function initCustomCursor() {
-    // Create cursor element
-    const cursor = document.createElement('div');
-    cursor.className = 'custom-cursor';
-    cursor.innerHTML = '<img src="assets/images/cursor.svg" alt="cursor">';
-    document.body.appendChild(cursor);
-    
-    let mouseX = 0;
-    let mouseY = 0;
-    let cursorX = 0;
-    let cursorY = 0;
-    
-    // Track mouse position
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-    
-    // Smooth cursor animation using requestAnimationFrame
-    function animateCursor() {
-        // Smooth interpolation for cursor movement
-        cursorX += (mouseX - cursorX) * 0.1;
-        cursorY += (mouseY - cursorY) * 0.1;
-        
-        cursor.style.left = cursorX + 'px';
-        cursor.style.top = cursorY + 'px';
-        
-        requestAnimationFrame(animateCursor);
-    }
-    
-    animateCursor();
-    
-    // Add hover effects to interactive elements
-    const interactiveElements = document.querySelectorAll('a, button, .btn, .theme-toggle, .feature-card');
-    
-    interactiveElements.forEach(element => {
-        element.addEventListener('mouseenter', () => {
-            cursor.classList.add('hover');
-        });
-        
-        element.addEventListener('mouseleave', () => {
-            cursor.classList.remove('hover');
-        });
-    });
-    
-    // Hide default cursor on touch devices
-    if ('ontouchstart' in window) {
-        cursor.style.display = 'none';
-    }
-}
-
-/**
  * Initialize Theme Toggle
  * Switches between dark and light mode
  */
 function initThemeToggle() {
-    const themeToggle = document.querySelector('.theme-toggle');
+    const themeToggle = document.querySelector('.theme-toggle') || document.getElementById('themeToggle');
     
     if (!themeToggle) return;
     
-    // Check for saved theme preference or default to dark
-    const currentTheme = localStorage.getItem('theme') || 'dark';
+    // Check for saved theme preference or default to light
+    const currentTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', currentTheme);
     updateThemeButtonText(themeToggle, currentTheme);
     
-    themeToggle.addEventListener('click', () => {
+    // Remove any existing listeners to prevent duplicates
+    const newButton = themeToggle.cloneNode(true);
+    themeToggle.parentNode.replaceChild(newButton, themeToggle);
+    
+    newButton.addEventListener('click', () => {
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
-        updateThemeButtonText(themeToggle, newTheme);
+        updateThemeButtonText(newButton, newTheme);
     });
 }
 
@@ -116,6 +70,10 @@ function initThemeToggle() {
 function updateThemeButtonText(button, theme) {
     button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
 }
+
+// Make theme functions globally available
+window.initThemeToggle = initThemeToggle;
+window.updateThemeButtonText = updateThemeButtonText;
 
 /**
  * Initialize Smooth Scroll for anchor links
@@ -173,6 +131,12 @@ const observer = new IntersectionObserver((entries) => {
 document.querySelectorAll('.feature-card').forEach(card => {
     observer.observe(card);
 });
+
+
+
+
+
+
 
 
 

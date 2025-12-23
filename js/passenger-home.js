@@ -1,35 +1,22 @@
-// Initialize theme toggle
-function initThemeToggle() {
-    const themeToggle = document.getElementById('themeToggle');
-    if (!themeToggle) return;
-    
-    // Check for saved theme preference or default to dark
-    const currentTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    updateThemeButtonText(themeToggle, currentTheme);
-    
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        updateThemeButtonText(themeToggle, newTheme);
-    });
-}
+// Apply theme immediately to prevent flash
+(function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+})();
 
-function updateThemeButtonText(button, theme) {
-    button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
-}
+// Flag to prevent immediate edit button triggering after page load
+let pageJustLoaded = true;
 
 // Load passenger data - check auth first
 document.addEventListener('DOMContentLoaded', function() {
     // Wait a bit to ensure localStorage is available
     setTimeout(() => {
         try {
+            const token = localStorage.getItem('token');
             const currentUserStr = localStorage.getItem('currentUser');
             
-            if (!currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
+            // Check both token and user data
+            if (!token || !currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
                 window.location.href = 'login.html';
                 return;
             }
@@ -52,10 +39,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     searchForm.addEventListener('submit', handleSearch);
                 }
                 loadAllFlights();
-                loadProfileData();
-                // Initialize theme toggle in profile tab
-                initThemeToggle();
                 updateLanguageButton();
+                // Check for unread messages
+                checkUnreadMessages();
+                
+                // Handle hash navigation (e.g., #profile)
+                handleHashNavigation();
+                
+                // Clear the page just loaded flag after a reasonable delay
+                setTimeout(() => {
+                    pageJustLoaded = false;
+                }, 1000);
             }, 200);
             
             document.addEventListener('visibilitychange', function() {
@@ -70,6 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             setInterval(() => {
                 loadPassengerFlights();
+                checkUnreadMessages();
             }, 30000);
         } catch (error) {
             window.location.href = 'login.html';
@@ -87,6 +82,9 @@ function loadPassengerData() {
     document.getElementById('passengerTel').textContent = currentUser.tel || 'Not provided';
     document.getElementById('accountBalance').textContent = (currentUser.account || 0).toFixed(2);
     
+    // Load profile data in profile tab
+    loadProfileDataInTab();
+    
     // Load flights
     loadPassengerFlights();
     
@@ -97,13 +95,84 @@ function loadPassengerData() {
     }
 }
 
+function loadProfileDataInTab() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    
+    // Populate profile display in the profile tab
+    const profileNameDisplay = document.getElementById('profileNameDisplay');
+    const profileEmailDisplay = document.getElementById('profileEmailDisplay');
+    const profileTelDisplay = document.getElementById('profileTelDisplay');
+    const profileAccountDisplay = document.getElementById('profileAccountDisplay');
+    const profilePhotoDisplay = document.getElementById('profilePhotoDisplay');
+    const profilePassportDisplay = document.getElementById('profilePassportDisplay');
+    const profileMemberSinceDisplay = document.getElementById('profileMemberSinceDisplay');
+    
+    if (profileNameDisplay) profileNameDisplay.textContent = currentUser.name || 'Not provided';
+    if (profileEmailDisplay) profileEmailDisplay.textContent = currentUser.email || 'Not provided';
+    if (profileTelDisplay) profileTelDisplay.textContent = currentUser.tel || 'Not provided';
+    if (profileAccountDisplay) {
+        const balance = currentUser.account || currentUser.account_balance || 0;
+        profileAccountDisplay.textContent = `$${parseFloat(balance).toFixed(2)}`;
+    }
+    if (profilePhotoDisplay) profilePhotoDisplay.textContent = currentUser.photo ? 'Photo uploaded' : 'No photo uploaded';
+    if (profilePassportDisplay) profilePassportDisplay.textContent = currentUser.passport_img ? 'Document uploaded' : 'No document uploaded';
+    if (profileMemberSinceDisplay) {
+        const createdAt = currentUser.created_at;
+        if (createdAt) {
+            const date = new Date(createdAt);
+            profileMemberSinceDisplay.textContent = date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        } else {
+            profileMemberSinceDisplay.textContent = 'Not available';
+        }
+    }
+}
+
+// Setup profile edit button handler
+function setupProfileEditButton() {
+    console.log('Passenger home: setupProfileEditButton called');
+    
+    const editButton = document.getElementById('profileEditButton');
+    if (editButton) {
+        console.log('Passenger home: Edit button found, setting up handler');
+        
+        // Remove any existing event listeners by cloning the button
+        const newEditButton = editButton.cloneNode(true);
+        editButton.parentNode.replaceChild(newEditButton, editButton);
+        
+        // Add a single, clean event listener with safeguards
+        newEditButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Passenger home: Edit button clicked, pageJustLoaded:', pageJustLoaded);
+            
+            // Prevent immediate triggering after page load
+            if (pageJustLoaded) {
+                console.log('Edit button click ignored - page just loaded');
+                return;
+            }
+            
+            // Small delay to ensure this isn't triggered immediately
+            setTimeout(() => {
+                console.log('Passenger home: Navigating to edit page');
+                window.location.href = 'passenger-edit.html';
+            }, 50);
+        });
+    } else {
+        console.log('Passenger home: Edit button not found');
+    }
+}
+
 async function loadPassengerFlights() {
     const token = localStorage.getItem('token');
     
     if (!token) {
-        document.getElementById('pastFlightsList').innerHTML = '<p class="empty-state">Please login to view flights.</p>';
-        document.getElementById('currentFlightsList').innerHTML = '<p class="empty-state">Please login to view flights.</p>';
-        document.getElementById('upcomingFlightsList').innerHTML = '<p class="empty-state">Please login to view flights.</p>';
+        // Silently redirect to login instead of showing error
+        window.location.href = 'login.html';
         return;
     }
     
@@ -113,10 +182,15 @@ async function loadPassengerFlights() {
             ? AppConfig.getApiUrl('getBookings')
             : 'http://localhost:8000/api/bookings/get_bookings.php';
         
-        const response = await fetch(apiUrl, {
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        const urlWithTimestamp = `${apiUrl}?_t=${timestamp}`;
+        
+        const response = await fetch(urlWithTimestamp, {
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -259,13 +333,13 @@ function createFlightCard(flight, statusType) {
     let statusClass, statusText;
     if (statusType === 'completed') {
         statusClass = 'completed';
-        statusText = 'Completed';
+        statusText = LanguageManager.t('completed') || 'Completed';
     } else if (statusType === 'upcoming') {
         statusClass = 'active';
-        statusText = 'Upcoming';
+        statusText = LanguageManager.t('upcoming') || 'Upcoming';
     } else { // current
         statusClass = 'active';
-        statusText = 'Current';
+        statusText = LanguageManager.t('current') || 'Current';
     }
     
     // Format date for display
@@ -322,12 +396,16 @@ async function loadAllFlights() {
             ? AppConfig.getApiUrl('getFlights')
             : 'http://localhost:8000/api/flights/get_flights.php';
         
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
         // Fetch all active flights (no company_id filter = all flights)
-        const response = await fetch(`${apiUrl}?status=active`, {
+        const response = await fetch(`${apiUrl}?status=active&_t=${timestamp}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -381,58 +459,6 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-function loadProfileData() {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-    
-    const profileName = document.getElementById('profileName');
-    const profileEmail = document.getElementById('profileEmail');
-    const profileTel = document.getElementById('profileTel');
-    const profileForm = document.getElementById('profileForm');
-    
-    if (profileName) profileName.value = currentUser.name || '';
-    if (profileEmail) profileEmail.value = currentUser.email || '';
-    if (profileTel) profileTel.value = currentUser.tel || '';
-    
-    // Setup profile form (remove old listener if exists)
-    if (profileForm) {
-        const newForm = profileForm.cloneNode(true);
-        profileForm.parentNode.replaceChild(newForm, profileForm);
-        document.getElementById('profileForm').addEventListener('submit', handleProfileUpdate);
-    }
-}
-
-function handleProfileUpdate(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(e.target);
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-    
-    const userIndex = users.findIndex(u => u.id === currentUser.id);
-    if (userIndex !== -1) {
-        users[userIndex].name = formData.get('name');
-        users[userIndex].tel = formData.get('tel');
-        
-        localStorage.setItem('users', JSON.stringify(users));
-        
-        // Update current user
-        currentUser.name = users[userIndex].name;
-        currentUser.tel = users[userIndex].tel;
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-        
-        // Update display
-        document.getElementById('passengerName').textContent = currentUser.name;
-        document.getElementById('passengerNameDisplay').textContent = currentUser.name;
-        document.getElementById('passengerTel').textContent = currentUser.tel || 'Not provided';
-        
-        AlertSystem.success('Profile updated successfully!');
-    }
-}
-
-function resetProfileForm() {
-    loadProfileData();
-}
-
 async function handleSearch(e) {
     e.preventDefault();
     const token = localStorage.getItem('token');
@@ -464,11 +490,15 @@ async function handleSearch(e) {
             ? AppConfig.getApiUrl('getFlights')
             : 'http://localhost:8000/api/flights/get_flights.php';
         
-        const response = await fetch(`${apiUrl}?status=active`, {
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
+        const response = await fetch(`${apiUrl}?status=active&_t=${timestamp}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -625,8 +655,42 @@ function viewFlightInfo(flightId, companyId) {
     }
 }
 
-function handleLogout() {
+async function handleLogout() {
+    const token = localStorage.getItem('token');
+    
+    // Call logout API to invalidate session on server
+    if (token) {
+        try {
+            const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
+                ? AppConfig.getApiUrl('logout')
+                : 'http://localhost:8000/api/auth/logout.php';
+            
+            await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+        } catch (error) {
+            // Continue with logout even if API call fails
+        }
+    }
+    
+    // Clear all user data
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
+    sessionStorage.clear();
+    
+    // Clear any cached data
+    if ('caches' in window) {
+        caches.keys().then(function(names) {
+            for (let name of names) {
+                caches.delete(name);
+            }
+        });
+    }
+    
     window.location.href = Router.getPath('home');
 }
 
@@ -673,6 +737,12 @@ function switchTab(tabName) {
         loadAllFlights();
     } else if (tabName === 'dashboard') {
         loadPassengerFlights();
+    } else if (tabName === 'profile') {
+        loadProfileDataInTab();
+        // Add a longer delay before setting up the edit button to prevent immediate triggering
+        setTimeout(() => {
+            setupProfileEditButton();
+        }, 300);
     }
     
     // Scroll to top
@@ -687,12 +757,90 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 300);
 });
 
+function openMessages() {
+    // Open messages page in a new tab
+    const messagesUrl = typeof Router !== 'undefined' && Router.getPath 
+        ? Router.getPath('passengerMessages')
+        : 'passenger-messages.html';
+    window.open(messagesUrl, '_blank');
+}
+
+async function checkUnreadMessages() {
+    const token = localStorage.getItem('token');
+    
+    if (!token) return;
+    
+    try {
+        const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
+            ? AppConfig.getApiUrl('getMessages')
+            : 'http://localhost:8000/api/messages/get_messages.php';
+        
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
+        const response = await fetch(`${apiUrl}?type=received&_t=${timestamp}`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const unreadCount = data.unread_count || 0;
+            
+            const badge = document.getElementById('unreadBadge');
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error checking unread messages:', error);
+    }
+}
+
 // Make functions globally accessible
 window.switchTab = switchTab;
 window.viewFlightInfo = viewFlightInfo;
 window.handleLogout = handleLogout;
 window.handleSearch = handleSearch;
 window.clearFilters = clearFilters;
-window.resetProfileForm = resetProfileForm;
+window.openMessages = openMessages;
+window.checkUnreadMessages = checkUnreadMessages;
+
+// Handle hash navigation for direct tab access
+function handleHashNavigation() {
+    const hash = window.location.hash.substring(1); // Remove the #
+    console.log('Passenger home: handleHashNavigation called with hash:', hash);
+    
+    if (hash && hash === 'profile') {
+        console.log('Passenger home: Processing #profile hash');
+        
+        // Check if we just updated profile to prevent auto-redirect loops
+        const justUpdated = sessionStorage.getItem('justUpdatedProfile');
+        if (justUpdated) {
+            console.log('Passenger home: Just updated profile, clearing flag');
+            sessionStorage.removeItem('justUpdatedProfile');
+        }
+        
+        // Clear the hash from URL immediately to prevent loops
+        history.replaceState(null, null, window.location.pathname);
+        console.log('Passenger home: Hash cleared from URL');
+        
+        // Add a delay to ensure DOM is ready and prevent immediate edit button triggering
+        setTimeout(() => {
+            console.log('Passenger home: Switching to profile tab');
+            // Switch to profile tab
+            switchTab('profile');
+        }, 150);
+    }
+}
 
 

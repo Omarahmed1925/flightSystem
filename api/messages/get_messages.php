@@ -5,6 +5,9 @@
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
 
 include_once '../../config/database.php';
 include_once '../../api/middleware/auth.php';
@@ -23,15 +26,18 @@ if (!$user) {
 $type = isset($_GET['type']) ? $_GET['type'] : 'received'; // received or sent
 
 try {
+    // Ensure user_id is an integer
+    $user_id = intval($user['id']);
+    
     if ($type === 'sent') {
-        // Get sent messages
+        // Get sent messages - ONLY messages sent by this user
         $query = "SELECT m.*, u.name as receiver_name, u.user_type as receiver_type
                   FROM messages m
                   JOIN users u ON m.receiver_id = u.id
                   WHERE m.sender_id = :user_id
                   ORDER BY m.created_at DESC";
     } else {
-        // Get received messages
+        // Get received messages - ONLY messages received by this user
         $query = "SELECT m.*, u.name as sender_name, u.user_type as sender_type
                   FROM messages m
                   JOIN users u ON m.sender_id = u.id
@@ -40,7 +46,7 @@ try {
     }
     
     $stmt = $db->prepare($query);
-    $stmt->bindParam(":user_id", $user['id']);
+    $stmt->bindParam(":user_id", $user_id, PDO::PARAM_INT);
     $stmt->execute();
     
     $messages = array();
@@ -71,10 +77,10 @@ try {
         array_push($messages, $message_item);
     }
     
-    // Get unread count
+    // Get unread count - ONLY for this user
     $unread_query = "SELECT COUNT(*) as unread_count FROM messages WHERE receiver_id = :user_id AND is_read = FALSE";
     $unread_stmt = $db->prepare($unread_query);
-    $unread_stmt->bindParam(":user_id", $user['id']);
+    $unread_stmt->bindParam(":user_id", $user_id, PDO::PARAM_INT);
     $unread_stmt->execute();
     $unread_count = $unread_stmt->fetch(PDO::FETCH_ASSOC)['unread_count'];
     
@@ -90,3 +96,6 @@ try {
     echo json_encode(array("message" => "Error: " . $e->getMessage()));
 }
 ?>
+
+
+

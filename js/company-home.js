@@ -1,39 +1,19 @@
-// Initialize theme toggle
-document.addEventListener('DOMContentLoaded', function() {
-    initThemeToggle();
-});
-
-function initThemeToggle() {
-    const themeToggle = document.getElementById('themeToggle');
-    if (!themeToggle) return;
-    
-    // Check for saved theme preference or default to dark
-    const currentTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', currentTheme);
-    updateThemeButtonText(themeToggle, currentTheme);
-    
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        updateThemeButtonText(themeToggle, newTheme);
-    });
-}
-
-function updateThemeButtonText(button, theme) {
-    button.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
-}
+// Apply theme immediately to prevent flash
+(function() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+})();
 
 // Load company data - check auth first
 document.addEventListener('DOMContentLoaded', function() {
     // Wait a bit to ensure localStorage is available
     setTimeout(() => {
         try {
+            const token = localStorage.getItem('token');
             const currentUserStr = localStorage.getItem('currentUser');
             
-            if (!currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
+            // Check both token and user data
+            if (!token || !currentUserStr || currentUserStr === 'null' || currentUserStr === 'undefined') {
                 window.location.href = 'login.html';
                 return;
             }
@@ -44,13 +24,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.location.href = 'login.html';
                 return;
             }
-            // Initialize language and theme toggle
+            // Initialize language
             LanguageManager.init();
-            initThemeToggle();
             updateLanguageButton();
             // User is authenticated, proceed with loading data
             loadCompanyData();
             loadMessageCount();
+            
+            // Handle hash navigation (e.g., #profile)
+            handleHashNavigation();
             
             // Refresh flights when page becomes visible (e.g., returning from add-flight)
             document.addEventListener('visibilitychange', function() {
@@ -94,8 +76,8 @@ async function loadCompanyFlights() {
     const flightCount = document.getElementById('flightCount');
     
     if (!token) {
-        flightsList.innerHTML = '<p class="empty-state">Please login to view flights.</p>';
-        flightCount.textContent = '0';
+        // Silently redirect to login instead of showing error
+        window.location.href = 'login.html';
         return;
     }
     
@@ -108,14 +90,18 @@ async function loadCompanyFlights() {
             ? AppConfig.getApiUrl('getFlights')
             : 'http://localhost:8000/api/flights/get_flights.php';
         
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
         // Fetch flights for this company
-        const url = `${apiUrl}?company_id=${currentUser.id}&status=active`;
+        const url = `${apiUrl}?company_id=${currentUser.id}&status=active&_t=${timestamp}`;
         
         const response = await fetch(url, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -171,8 +157,42 @@ function viewFlightDetails(flightId) {
     }
 }
 
-function handleLogout() {
+async function handleLogout() {
+    const token = localStorage.getItem('token');
+    
+    // Call logout API to invalidate session on server
+    if (token) {
+        try {
+            const apiUrl = typeof AppConfig !== 'undefined' && AppConfig.getApiUrl
+                ? AppConfig.getApiUrl('logout')
+                : 'http://localhost:8000/api/auth/logout.php';
+            
+            await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+        } catch (error) {
+            // Continue with logout even if API call fails
+        }
+    }
+    
+    // Clear all user data
     localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
+    sessionStorage.clear();
+    
+    // Clear any cached data
+    if ('caches' in window) {
+        caches.keys().then(function(names) {
+            for (let name of names) {
+                caches.delete(name);
+            }
+        });
+    }
+    
     window.location.href = Router.getPath('home');
 }
 
@@ -204,11 +224,15 @@ async function loadMessageCount() {
             ? AppConfig.getApiUrl('getMessages')
             : 'http://localhost:8000/api/messages/get_messages.php';
         
-        const response = await fetch(apiUrl, {
+        // Add timestamp to prevent caching
+        const timestamp = new Date().getTime();
+        
+        const response = await fetch(`${apiUrl}?_t=${timestamp}`, {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-cache'
             }
         });
         
@@ -237,5 +261,25 @@ setInterval(() => {
 window.viewFlightDetails = viewFlightDetails;
 window.handleLogout = handleLogout;
 window.loadMessageCount = loadMessageCount;
+
+// Handle hash navigation for direct tab access
+function handleHashNavigation() {
+    const hash = window.location.hash.substring(1); // Remove the #
+    console.log('Company home: handleHashNavigation called with hash:', hash);
+    
+    if (hash && hash === 'profile') {
+        console.log('Company home: Processing #profile hash');
+        
+        // Clear the hash from URL immediately to prevent loops
+        history.replaceState(null, null, window.location.pathname);
+        console.log('Company home: Hash cleared from URL');
+        
+        // For company home, navigate to the separate profile page
+        setTimeout(() => {
+            console.log('Company home: Navigating to profile page');
+            window.location.href = 'company-profile.html';
+        }, 100);
+    }
+}
 
 
